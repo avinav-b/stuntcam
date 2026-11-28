@@ -120,7 +120,10 @@ runs:
         pick="$(node -e '
           const { execFileSync } = require("child_process");
           const j = a => JSON.parse(execFileSync("xcrun", ["simctl", "list", "-j", ...a], { encoding: "utf8", maxBuffer: 64 << 20 }));
-          const rts = j(["runtimes", "available"]).runtimes.filter(r => r.platform === "iOS" && r.isAvailable)
+          // general iOS runtimes only: a device-specific one (iOS-27-2-iPhone19-4) has the same version but no device
+          // type this Xcode can create
+          const rts = j(["runtimes", "available"]).runtimes
+            .filter(r => r.platform === "iOS" && r.isAvailable && /^com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+-\d+$/.test(r.identifier))
             .sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));
           const ios = new Set(rts.map(r => r.identifier));
           const devs = Object.entries(j(["devices", "available"]).devices).filter(([rt]) => ios.has(rt))
