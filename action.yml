@@ -138,13 +138,20 @@ runs:
           if (!t) { console.log("error iOS " + rt.version + " lists no iPhone device type: pass udid"); process.exit(0); }
           console.log("create " + t.identifier + " " + rt.identifier);
         ')"
+        created=0
         case "$pick" in
           "use "*) udid="${pick#use }";;
-          "create "*) set -- ${pick#create }; udid="$(xcrun simctl create stuntcam-ci "$1" "$2")"; echo "created simulator stuntcam-ci ($udid, $1, $2)";;
+          "create "*) set -- ${pick#create }; udid="$(xcrun simctl create stuntcam-ci "$1" "$2")"; created=1; echo "created simulator stuntcam-ci ($udid, $1, $2)";;
           *) echo "::error::setup-stuntcam: ${pick#error } (input udid)"; exit 1;;
         esac
-        # launchd mode arms a booted simulator; boot mode (the default) boots a shut-down one armed
-        if [[ "$UP_MODE" == launchd ]]; then xcrun simctl bootstatus "$udid" -b >/dev/null; fi
+        # launchd mode arms a booted simulator; boot mode (the default) boots a shut-down one armed. A new simulator's
+        # first boot takes minutes on a hosted runner, longer than `up` waits for a boot, so it boots once unarmed first.
+        if [[ "$UP_MODE" == launchd || $created == 1 ]]; then
+          start=$SECONDS
+          xcrun simctl bootstatus "$udid" -b >/dev/null
+          echo "booted in $((SECONDS - start)) s"
+        fi
+        if [[ $created == 1 && "$UP_MODE" != launchd ]]; then xcrun simctl shutdown "$udid"; fi
         echo "udid=$udid" >> "$GITHUB_OUTPUT"
     - name: stuntcam up
       if: inputs.up == 'true'
