@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# made by xcodegen and tools/mkqr.swift (README.md)
+E2E.xcodeproj/
+UITests/qr.png

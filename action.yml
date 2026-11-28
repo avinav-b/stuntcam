@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# setup-stuntcam (CI): install stuntcam from npm on a macOS runner, cache the canary passes, and arm a
-# simulator with `stuntcam up`. TEMPLATE: scripts/package.sh writes the action, with @VERSION@ replaced by the VERSION
-# file, to build/package/setup-stuntcam/action.yml. NOT PUBLISHED: to use it, the generated action needs a release tag in
-# a public repo, e.g. uses: avinav-b/setup-stuntcam@v1
+# setup-stuntcam: install stuntcam from npm on a macOS runner, cache the canary passes, and arm a simulator with
+# `stuntcam up`. Use it by release tag, `uses: avinav-b/stuntcam@v<version>`: that tag's VERSION file is the stuntcam it
+# installs. docs/CI.md shows it in a workflow; .github/workflows/e2e.yml runs it on a fresh runner.
 name: setup-stuntcam
 description: Install stuntcam (a camera for the iOS Simulator) and arm a simulator with it
 branding:
@@ -10,8 +9,8 @@ branding:
   color: purple
 inputs:
   version:
-    description: stuntcam version to install from npm (ignored when tarball is set)
-    default: "@VERSION@"
+    description: stuntcam version to install from npm (ignored when tarball is set). Default, the action's own version
+    default: ""
   tarball:
     description: path to a local stuntcam-<version>.tgz to install instead of the npm registry (testing a build)
     default: ""
@@ -65,7 +64,7 @@ runs:
         set -euo pipefail
         d="$RUNNER_TEMP/stuntcam"
         mkdir -p "$d"
-        spec="stuntcam@$STUNTCAM_VERSION"
+        spec="stuntcam@${STUNTCAM_VERSION:-$(<"$GITHUB_ACTION_PATH/VERSION")}"
         if [[ -n "$STUNTCAM_TARBALL" ]]; then spec="$(cd "$(dirname "$STUNTCAM_TARBALL")" && pwd)/$(basename "$STUNTCAM_TARBALL")"; fi
         # a prefix of its own: nothing global, nothing in the project's package.json
         npm install --prefix "$d" --no-save --no-audit --no-fund "$spec"
@@ -83,7 +82,7 @@ runs:
     - name: Restore cached canary passes
       # Verdicts are cached. The key is new on every run (actions/cache never overwrites a key), so each run
       # saves what it measured; restore-keys pick the newest entry for this stuntcam build and these runtimes.
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
         key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -190,7 +189,7 @@ runs:
           console.log(n + " canary pass(es) to cache");' "$VERDICTS_DIR" "$CACHE_DIR"
     - name: Save the canary passes
       if: always() && inputs.up == 'true' && steps.install.outcome == 'success'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
         key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
