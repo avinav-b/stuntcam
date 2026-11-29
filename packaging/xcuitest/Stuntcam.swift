@@ -45,10 +45,11 @@ enum Stuntcam {
             let path = String(spec.dropFirst(6))
             var isDirectory: ObjCBool = false
             guard path.hasPrefix("/"), FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),
-                  !isDirectory.boolValue, FileManager.default.isReadableFile(atPath: path) else {
+                  !isDirectory.boolValue, let file = FileHandle(forReadingAtPath: path) else {
                 throw Failure.badArgument("\(spec): the simulator can't read that file (give an absolute path, "
                     + "not in ~/Documents, ~/Desktop, ~/Downloads or iCloud Drive)")
             }
+            try? file.close()
             return try set("source", spec)
         }
         guard spec.hasPrefix("qr:") else {

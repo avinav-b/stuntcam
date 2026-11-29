@@ -156,8 +156,9 @@ runs:
           start=$SECONDS
           # at most 10 minutes: a composite step can't set timeout-minutes, and a hung boot would hold the runner
           xcrun simctl bootstatus "$udid" -b >/dev/null & boot=$!
-          (sleep 600; kill $boot 2>/dev/null) & watchdog=$!
+          (sleep 600; kill $boot) 2>/dev/null & watchdog=$!
           rc=0; wait $boot || rc=$?
+          pkill -P $watchdog 2>/dev/null || true   # its sleep
           kill $watchdog 2>/dev/null || true
           (( rc == 0 )) || { echo "::error::setup-stuntcam: the simulator didn't finish booting in $((SECONDS - start)) s"; exit 1; }
           echo "booted in $((SECONDS - start)) s"
