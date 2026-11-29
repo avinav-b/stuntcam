@@ -68,6 +68,7 @@ header.nav nav a{color:var(--soft)} header.nav nav a:hover{color:var(--text);tex
 .theme svg{width:16px;height:16px}
 .theme .sun,[data-theme=dark] .theme .moon{display:none} [data-theme=dark] .theme .sun{display:block}
 @media (max-width:560px){header.nav nav{gap:18px}}
+@media (max-width:340px){header.nav .wrap{gap:12px}header.nav nav{gap:12px}}
 
 /* hero */
 .hero{border-bottom:1px solid var(--rule)}
@@ -256,7 +257,7 @@ pre .c{color:#7F8BB8}
 pre .cp{margin-left:14px;min-height:24px;border:1px solid rgba(141,184,255,.3);background:none;color:#8DB8FF;padding:2px 9px;font:500 10.5px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;vertical-align:1px}
 pre .cp:hover{border-color:#8DB8FF;color:#fff}
 .caret{display:inline-block;width:8px;height:1.05em;background:#E3E9FF;vertical-align:-2px;animation:blink 1s step-end infinite}
-@media (max-width:560px){.tabs{flex-wrap:wrap}.tabs button{padding:10px 10px 8px;font-size:12.5px}pre{font-size:12.5px;padding:16px}}
+@media (max-width:560px){pre .cp{margin-left:8px}.tabs{flex-wrap:wrap}.tabs button{padding:10px 10px 8px;font-size:12.5px}pre{font-size:12.5px;padding:16px}}
 
 footer{border-top:1px solid var(--rule)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding-top:28px;padding-bottom:40px;font-size:13px;color:var(--faint)}
@@ -314,7 +315,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
       <tbody>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="m12 8.5 3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg>Camera preview</span></th><td><span class="mk n">Black screen</span></td><td class="w"><span class="mk y">Live, front and back</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><path d="m12 10 2.6 1.5v3L12 16l-2.6-1.5v-3z"/></svg>Photos and video</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y">JPEG, HEIC, 1080p and 4K</span></td></tr>
-        <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg>QR and barcode scans</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y">QR and <span class="nw">EAN-13</span></span></td></tr>
+        <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg>QR and barcode scans</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y"><span>QR and <span class="nw">EAN-13</span></span></span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Test pictures</span></th><td><span class="mk n">None</span></td><td class="w"><span class="mk y">Webcam, image, video or QR</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>UI tests in CI</span></th><td><span class="mk n">Camera flows skipped</span></td><td class="w"><span class="mk y">Camera flows run</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M9 9h6M9 12h3"/></svg>AI coding agents</span></th><td><span class="mk n">Can't test the camera</span></td><td class="w"><span class="mk y">Script what it sees</span></td></tr>
@@ -440,7 +441,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
     m.remove(); pre.style.height = h + 'px';
   }
   sizeTerm(); document.fonts && document.fonts.ready.then(sizeTerm); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(sizeTerm, 120); });
-  if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (typing === 0) typeOnce('rn'); } }, { threshold: .5 }).observe(pre);
+  if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (typing === 0 && !pre.contains(document.activeElement)) typeOnce('rn'); } }, { threshold: .5 }).observe(pre);
 
   /* how it works: the same request runs down all three stacks at once */
   const lanes = [...document.querySelectorAll('.lane')].map(l => ({
