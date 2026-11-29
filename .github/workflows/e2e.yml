@@ -66,6 +66,21 @@ jobs:
           echo "first run: $mode mode" | tee -a "$GITHUB_STEP_SUMMARY"
           stuntcam exec -- xcodebuild test-without-building -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -resultBundlePath "$RESULTS/first"
+      - name: TEMPORARY diagnosis, the bundled image
+        if: always()
+        env:
+          UDID: ${{ steps.stuntcam.outputs.udid }}
+        run: |
+          home="$HOME/Library/Application Support/stuntcam"
+          png="$DD/Build/Products/Debug-iphonesimulator/E2EUITests-Runner.app/PlugIns/E2EUITests.xctest/qr.png"
+          xxd -l 48 "$png"; xxd -l 48 fixtures/e2e/UITests/qr.png
+          xcrun simctl launch "$UDID" dev.stuntcam.e2e
+          sleep 5
+          for f in "$png" "$PWD/fixtures/e2e/UITests/qr.png" "$PWD/fixtures/media/qr.png"; do
+            echo "== $f"; stuntcam source "image:$f"; sleep 5
+          done
+          stuntcam source scene
+          grep -h -A2 "barcode detect\|source applied" "$home/logs/$UDID"/dylib-*.log | tail -40
       - name: Re-arm in the other mode
         env:
           UDID: ${{ steps.stuntcam.outputs.udid }}
