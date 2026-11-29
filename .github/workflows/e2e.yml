@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0
+# e2e: the setup-stuntcam action (action.yml) on a fresh GitHub runner, then fixtures/e2e's UI test, which switches the
+# camera mid-test with packaging/xcuitest/Stuntcam.swift and checks that the app reads each picture, through
+# `stuntcam exec`. Two jobs: the action's default arm (boot mode; on a slow runner `up` can fall back to launchd mode,
+# and the step summary says which mode ran) and `mode: launchd`.
+#
+# The action installs the stuntcam of the VERSION file from npm, so this runs against the released package, never
+# against the checkout's engine. Between a VERSION bump and its release that version isn't on npm yet: run it by hand
+# then, with `version` set to one that is.
+name: e2e
+on:
+  pull_request:
+    paths:
+      - action.yml
+      - packaging/xcuitest/**
+      - fixtures/e2e/**
+      - fixtures/media/qr.png
+      - .github/workflows/e2e.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: stuntcam version from npm (default, the VERSION file)
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [default, launchd]
+    name: e2e (${{ matrix.mode }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      DD: ${{ github.workspace }}/build/e2e-dd
+      RESULTS: ${{ github.workspace }}/build/e2e-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: stuntcam
+        with:
+          version: ${{ inputs.version }}
+          mode: ${{ matrix.mode == 'launchd' && 'launchd' || '' }}
+          args: --log
+      - name: Build the fixture
+        env:
+          UDID: ${{ steps.stuntcam.outputs.udid }}
+        run: |
+          brew install xcodegen
+          (cd fixtures/e2e && xcodegen)
+          xcodebuild build-for-testing -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -quiet
+          xcrun simctl install "$UDID" "$DD/Build/Products/Debug-iphonesimulator/E2E.app"
+          xcrun simctl privacy "$UDID" grant camera dev.stuntcam.e2e
+      - name: UI test
+        env:
+          UDID: ${{ steps.stuntcam.outputs.udid }}
+        run: |
+          mode="$(stuntcam status --json | jq -r --arg u "$UDID" '.[] | select(.UDID == $u) | .Mode')"
+          echo "${{ matrix.mode }} arm: $mode mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ ${{ matrix.mode }} == default && $mode != boot ]]; then
+            echo "::warning::the armed boot fell back to launchd mode on this runner: boot mode wasn't tested"
+          fi
+          stuntcam exec -- xcodebuild test-without-building -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -resultBundlePath "$RESULTS/test"
+      - name: What the camera did
+        if: failure()
+        env:
+          UDID: ${{ steps.stuntcam.outputs.udid }}
+        run: |
+          home="$HOME/Library/Application Support/stuntcam"
+          echo "control file:"; cat "$home/sims/$UDID/control" || true
+          stuntcam trace dev.stuntcam.e2e || true
+          mkdir -p "$RESULTS"; cp -R "$home/logs" "$RESULTS/stuntcam-logs" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-results-${{ matrix.mode }}
+          path: build/e2e-results
+          retention-days: 7

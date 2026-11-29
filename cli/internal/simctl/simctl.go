@@ -187,7 +187,7 @@ func ParseDevices(data []byte) ([]Device, error) {
 			State     State  `json:"state"`
 			Available bool   `json:"isAvailable"`
 			LastBoot  string `json:"lastBootedAt"`
-			LastUsed  string `json:"lastUsedAt"` // Xcode 27 reports only this; it is set when the device boots
+			LastUsed  string `json:"lastUsedAt"` // Xcode 27 reports only this: set at boot, and moved by xcodebuild's use too
 		} `json:"devices"`
 	}
 

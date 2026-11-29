@@ -32,6 +32,7 @@ Needs an Apple silicon Mac and Xcode 27. Works with AVFoundation, VisionCamera 5
 | React Native / Expo | `npx stuntcam up`, then `npx expo run:ios` |
 | Flutter | `npx stuntcam up`, then `flutter run` |
 | UI tests | `npx stuntcam exec -- xcodebuild test …` |
+| CI, Detox, Maestro, switching mid-test | [docs/CI.md](docs/CI.md) |
 | Your own picture | `npx stuntcam source image:/path/photo.png` (or `video:`) |
 | A QR code | `npx stuntcam source qr:'https://example.com/pay?id=42'` |
 | Your Mac's camera | `npx stuntcam source webcam` |

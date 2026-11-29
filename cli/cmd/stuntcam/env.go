@@ -59,8 +59,7 @@ func cmdEnv(args []string) error {
 func envArm(device simctl.Device, set artifacts.Set, source string) error {
 	if _, _, err := home.ReadCurrent(device.UDID); err == nil {
 		set.Loader = "" // Prepare skips current when Loader is empty
-	} else if rec, err := arm.ReadRecord(device.UDID); err == nil &&
-		arm.SameBoot(rec, device.State == simctl.Booted, device.LastBooted) {
+	} else if rec, err := arm.ReadRecord(device.UDID); err == nil && bootArmedThisBoot(device, rec) {
 		return fmt.Errorf("%s was booted armed and then `stuntcam down`: writing current would re-arm every launch "+
 			"on it, not just yours; `stuntcam up` to re-arm, or reboot it unarmed first", device.Name)
 	}

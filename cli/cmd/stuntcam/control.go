@@ -28,7 +28,7 @@ func controllable(device simctl.Device, key string) error {
 			"`stuntcam up`", device.Name)
 	case device.State != simctl.Booted:
 		return notRunning(device.Name, key)
-	case record.Mode == arm.Boot && !arm.SameBoot(record, true, device.LastBooted):
+	case record.Mode == arm.Boot && !bootArmedThisBoot(device, record):
 		return fmt.Errorf("%s was rebooted without stuntcam since `up`: `stuntcam up --reboot` first", device.Name)
 	// env's exports come from this binary, so they always have it
 	case record.Mode != arm.Env && !slices.Contains(record.Vars, "SIMCAM_CONTROL"):

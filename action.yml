@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# setup-stuntcam (CI): install stuntcam from npm on a macOS runner, cache the canary passes, and arm a
-# simulator with `stuntcam up`. TEMPLATE: scripts/package.sh writes the action, with @VERSION@ replaced by the VERSION
-# file, to build/package/setup-stuntcam/action.yml. NOT PUBLISHED: to use it, the generated action needs a release tag in
-# a public repo, e.g. uses: avinav-b/setup-stuntcam@v1
+# setup-stuntcam: install stuntcam from npm on a macOS runner, cache the canary passes, and arm a simulator with
+# `stuntcam up`. Use it by release tag, `uses: avinav-b/stuntcam@v<version>`: that tag's VERSION file is the stuntcam it
+# installs. docs/CI.md shows it in a workflow; .github/workflows/e2e.yml runs it on a fresh runner.
 name: setup-stuntcam
 description: Install stuntcam (a camera for the iOS Simulator) and arm a simulator with it
 branding:
@@ -10,8 +9,8 @@ branding:
   color: purple
 inputs:
   version:
-    description: stuntcam version to install from npm (ignored when tarball is set)
-    default: "@VERSION@"
+    description: stuntcam version to install from npm (ignored when tarball is set). Default, the action's own version
+    default: ""
   tarball:
     description: path to a local stuntcam-<version>.tgz to install instead of the npm registry (testing a build)
     default: ""
@@ -65,7 +64,7 @@ runs:
         set -euo pipefail
         d="$RUNNER_TEMP/stuntcam"
         mkdir -p "$d"
-        spec="stuntcam@$STUNTCAM_VERSION"
+        spec="stuntcam@${STUNTCAM_VERSION:-$(<"$GITHUB_ACTION_PATH/VERSION")}"
         if [[ -n "$STUNTCAM_TARBALL" ]]; then spec="$(cd "$(dirname "$STUNTCAM_TARBALL")" && pwd)/$(basename "$STUNTCAM_TARBALL")"; fi
         # a prefix of its own: nothing global, nothing in the project's package.json
         npm install --prefix "$d" --no-save --no-audit --no-fund "$spec"
@@ -78,15 +77,18 @@ runs:
         echo "verdicts=${SIMCAM_HOME:-$HOME/Library/Application Support/stuntcam}/verdicts" >> "$GITHUB_OUTPUT"
         echo "cache=$RUNNER_TEMP/stuntcam-verdict-cache" >> "$GITHUB_OUTPUT"
         # runtime builds, e.g. 23D8133-24A434: a new runtime build starts from no cached verdicts (sed matches nothing safely)
-        rt="$(xcrun simctl list runtimes | sed -nE 's/^iOS [0-9.]+ \([0-9.]+ - ([0-9A-Za-z]+)\).*/\1/p' | paste -sd- -)"
+        # sorted: simctl lists them in no fixed order
+        rt="$(xcrun simctl list runtimes | sed -nE 's/^iOS [0-9.]+ \([0-9.]+ - ([0-9A-Za-z]+)\).*/\1/p' | sort -u | paste -sd- -)"
         echo "key=stuntcam-verdicts-$(printf '%s' "$v" | tr -c 'A-Za-z0-9.' '-')-${rt:-none}" >> "$GITHUB_OUTPUT"
+        # each job saves under a key of its own: matrix jobs of one run would otherwise race for the same key
+        echo "nonce=$(uuidgen)" >> "$GITHUB_OUTPUT"
     - name: Restore cached canary passes
       # Verdicts are cached. The key is new on every run (actions/cache never overwrites a key), so each run
       # saves what it measured; restore-keys pick the newest entry for this stuntcam build and these runtimes.
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
-        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ steps.install.outputs.nonce }}
         restore-keys: |
           ${{ steps.install.outputs.key }}-
     - name: Use the cached passes
@@ -121,7 +123,10 @@ runs:
         pick="$(node -e '
           const { execFileSync } = require("child_process");
           const j = a => JSON.parse(execFileSync("xcrun", ["simctl", "list", "-j", ...a], { encoding: "utf8", maxBuffer: 64 << 20 }));
-          const rts = j(["runtimes", "available"]).runtimes.filter(r => r.platform === "iOS" && r.isAvailable)
+          // general iOS runtimes only: a device-specific one (iOS-27-2-iPhone19-4) has the same version but no device
+          // type this Xcode can create
+          const rts = j(["runtimes", "available"]).runtimes
+            .filter(r => r.platform === "iOS" && r.isAvailable && /^com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+-\d+$/.test(r.identifier))
             .sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));
           const ios = new Set(rts.map(r => r.identifier));
           const devs = Object.entries(j(["devices", "available"]).devices).filter(([rt]) => ios.has(rt))
@@ -139,13 +144,26 @@ runs:
           if (!t) { console.log("error iOS " + rt.version + " lists no iPhone device type: pass udid"); process.exit(0); }
           console.log("create " + t.identifier + " " + rt.identifier);
         ')"
+        created=0
         case "$pick" in
           "use "*) udid="${pick#use }";;
-          "create "*) set -- ${pick#create }; udid="$(xcrun simctl create stuntcam-ci "$1" "$2")"; echo "created simulator stuntcam-ci ($udid, $1, $2)";;
+          "create "*) set -- ${pick#create }; udid="$(xcrun simctl create stuntcam-ci "$1" "$2")"; created=1; echo "created simulator stuntcam-ci ($udid, $1, $2)";;
           *) echo "::error::setup-stuntcam: ${pick#error } (input udid)"; exit 1;;
         esac
-        # launchd mode arms a booted simulator; boot mode (the default) boots a shut-down one armed
-        if [[ "$UP_MODE" == launchd ]]; then xcrun simctl bootstatus "$udid" -b >/dev/null; fi
+        # launchd mode arms a booted simulator; boot mode (the default) boots a shut-down one armed. A new simulator's
+        # first boot takes minutes on a hosted runner, longer than `up` waits for a boot, so it boots once unarmed first.
+        if [[ "$UP_MODE" == launchd || $created == 1 ]]; then
+          start=$SECONDS
+          # at most 10 minutes: a composite step can't set timeout-minutes, and a hung boot would hold the runner
+          xcrun simctl bootstatus "$udid" -b >/dev/null & boot=$!
+          (sleep 600 && kill $boot) 2>/dev/null & watchdog=$!
+          rc=0; wait $boot || rc=$?
+          pkill -P $watchdog 2>/dev/null || true   # its sleep
+          kill $watchdog 2>/dev/null || true
+          (( rc == 0 )) || { echo "::error::setup-stuntcam: the simulator didn't finish booting in $((SECONDS - start)) s"; exit 1; }
+          echo "booted in $((SECONDS - start)) s"
+        fi
+        if [[ $created == 1 && "$UP_MODE" != launchd ]]; then xcrun simctl shutdown "$udid"; fi
         echo "udid=$udid" >> "$GITHUB_OUTPUT"
     - name: stuntcam up
       if: inputs.up == 'true'
@@ -190,7 +208,7 @@ runs:
           console.log(n + " canary pass(es) to cache");' "$VERDICTS_DIR" "$CACHE_DIR"
     - name: Save the canary passes
       if: always() && inputs.up == 'true' && steps.install.outcome == 'success'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
-        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ steps.install.outputs.nonce }}
