@@ -48,6 +48,7 @@ body{margin:0;font:16px/1.6 var(--body);color:var(--text);background:var(--bg);-
 a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
 code{font-family:var(--mono);font-size:.9em}
 .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.nw{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cut{clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -83,6 +84,7 @@ h1{font:700 60px/1.02 var(--head);letter-spacing:-.03em;margin:0 0 22px;text-wra
 .cmd span::before{content:"$ ";color:#7F8BB8}
 .cmd button{border:0;background:var(--blue);color:#fff;padding:0 20px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .cmd button:hover{background:#3A61FF}
+.cmd button:focus-visible{outline-color:#fff}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center;margin-top:30px;font-size:14px}
 .meta>span{color:var(--faint)}
 .meta ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:0;padding:0}
@@ -137,7 +139,8 @@ h1{font:700 60px/1.02 var(--head);letter-spacing:-.03em;margin:0 0 22px;text-wra
 @media (min-width:861px) and (max-width:1080px){.hterm{left:-56px;width:320px}.hterm .view{font-size:12px}}
 @media (max-width:860px){.hterm{left:-60px;bottom:-72px;width:330px}.hterm .view{font-size:12px}}
 @media (max-width:560px){.demo,.phone{width:220px}.phone{border-radius:38px;padding:8px}.screen{border-radius:30px}.vf{inset:-16px -20px}.hterm{left:-54px;width:318px;bottom:-64px}}
-@media (max-width:400px){.hterm{left:50%;translate:-50% 0;width:calc(100vw - 32px)}.hterm .view{font-size:11px}.meta .needs li+li::before{display:none}.meta .needs ul{gap:4px 14px}}
+@media (max-width:400px){.hterm{left:50%;translate:-50% 0;width:calc(100vw - 32px)}.hterm .view{font-size:11px;padding-inline:12px}.meta .needs li+li::before{display:none}.meta .needs ul{gap:4px 14px}}
+@media (max-width:340px){.hterm .view{font-size:10.5px}}
 
 /* sections */
 section .wrap{padding-top:88px;padding-bottom:88px}
@@ -250,7 +253,7 @@ pre .w{white-space:nowrap}
 .pre-measure{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
 pre .o{color:#8FE3A8}
 pre .c{color:#7F8BB8}
-pre .cp{margin-left:14px;border:1px solid rgba(141,184,255,.3);background:none;color:#8DB8FF;padding:1px 8px;font:500 10.5px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;vertical-align:1px}
+pre .cp{margin-left:14px;min-height:24px;border:1px solid rgba(141,184,255,.3);background:none;color:#8DB8FF;padding:2px 9px;font:500 10.5px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;vertical-align:1px}
 pre .cp:hover{border-color:#8DB8FF;color:#fff}
 .caret{display:inline-block;width:8px;height:1.05em;background:#E3E9FF;vertical-align:-2px;animation:blink 1s step-end infinite}
 @media (max-width:560px){.tabs{flex-wrap:wrap}.tabs button{padding:10px 10px 8px;font-size:12.5px}pre{font-size:12.5px;padding:16px}}
@@ -311,7 +314,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
       <tbody>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="m12 8.5 3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg>Camera preview</span></th><td><span class="mk n">Black screen</span></td><td class="w"><span class="mk y">Live, front and back</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><path d="m12 10 2.6 1.5v3L12 16l-2.6-1.5v-3z"/></svg>Photos and video</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y">JPEG, HEIC, 1080p and 4K</span></td></tr>
-        <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg>QR and barcode scans</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y">QR and EAN-13</span></td></tr>
+        <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2h-2z"/></svg>QR and barcode scans</span></th><td><span class="mk n">Needs an iPhone</span></td><td class="w"><span class="mk y">QR and <span class="nw">EAN-13</span></span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Test pictures</span></th><td><span class="mk n">None</span></td><td class="w"><span class="mk y">Webcam, image, video or QR</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>UI tests in CI</span></th><td><span class="mk n">Camera flows skipped</span></td><td class="w"><span class="mk y">Camera flows run</span></td></tr>
         <tr><th scope="row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M9 9h6M9 12h3"/></svg>AI coding agents</span></th><td><span class="mk n">Can't test the camera</span></td><td class="w"><span class="mk y">Script what it sees</span></td></tr>
@@ -360,7 +363,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
           <button type="button" aria-pressed="false" data-t="ai">AI agents</button>
         </div>
       </div>
-      <pre id="code"></pre>
+      <pre id="code"><div><span class="c"># arm the booted simulator</span></div><div><span class="c">$ </span><span class="w">npx</span> <span class="w">stuntcam</span> <span class="w">up</span><button type="button" class="cp" data-c="npx stuntcam up" aria-label="Copy npx stuntcam up">Copy</button></div><div><span class="o">armed (launchd mode): apps launched from now on get the camera</span></div><div><span class="c"># then run your app as usual</span></div><div><span class="c">$ </span><span class="w">npx</span> <span class="w">expo</span> <span class="w">run:ios</span><button type="button" class="cp" data-c="npx expo run:ios" aria-label="Copy npx expo run:ios">Copy</button></div><div><span class="c"># change the picture any time</span></div><div><span class="c">$ </span><span class="w">npx</span> <span class="w">stuntcam</span> <span class="w">source</span> <span class="w">qr:&#39;https://stuntcam.dev&#39;</span><button type="button" class="cp" data-c="npx stuntcam source qr:&#39;https://stuntcam.dev&#39;" aria-label="Copy npx stuntcam source qr:&#39;https://stuntcam.dev&#39;">Copy</button></div></pre>
     </div>
   </div>
 </section>
@@ -406,12 +409,12 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
     xcode: [['c','# simulator shut down: boots it with the camera'],['$','npx stuntcam up --udid <simulator>'],['c','# already booted: reboots it with the camera'],['$','npx stuntcam up --reboot'],['c','# then Run (⌘R) in Xcode, as usual']],
     flutter: [['$','npx stuntcam up'],['o','armed (launchd mode): apps launched from now on get the camera'],['$','flutter run'],['c','# change the picture any time'],['$','npx stuntcam source image:/path/photo.png']],
     ci: [['$','npx stuntcam up --udid $SIM --grant com.example.app'],['o','armed (boot mode) until this simulator shuts down'],['$','npx stuntcam exec -- xcodebuild test -scheme MyApp -destination "platform=iOS Simulator,id=$SIM"'],['c','# UI tests run with the camera on']],
-    ai: [['c','# Codex, Cursor and others'],['$','npx skills add avinav-b/stuntcam'],['c','# Claude Code'],['$','/plugin install stuntcam --marketplace avinav-b/stuntcam'],['c','# your agent can now arm the camera and script what it sees']]
+    ai: [['c','# Codex, Cursor and others'],['$','npx skills add avinav-b/stuntcam'],['c','# Claude Code'],['>','/plugin install stuntcam --marketplace avinav-b/stuntcam'],['c','# your agent can now arm the camera and script what it sees']]
   };
   const pre = $('#code'), tabs = document.querySelectorAll('[data-t]');
   const words = txt => txt.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ');
-  const cmdLine = txt => `<span class="c">$ </span>${words(txt)}<button type="button" class="cp" data-c="${esc(txt)}" aria-label="Copy ${esc(txt)}">Copy</button>`;
-  const lineHtml = ([k, txt]) => `<div>${k === '$' ? cmdLine(txt) : `<span class="${k}">${esc(txt)}</span>`}</div>`;
+  const cmdLine = (txt, pr = '$') => `<span class="c">${pr === '>' ? '&gt;' : '$'} </span>${words(txt)}<button type="button" class="cp" data-c="${esc(txt)}" aria-label="Copy ${esc(txt)}">Copy</button>`;
+  const lineHtml = ([k, txt]) => `<div>${k === '$' || k === '>' ? cmdLine(txt, k) : `<span class="${k}">${esc(txt)}</span>`}</div>`;
   const full = k => lines[k].map(lineHtml).join('');
   let typing = 0;
   function select(t) { tabs.forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); }
@@ -436,7 +439,6 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
     let h = 0; for (const k in lines) { m.innerHTML = full(k); h = Math.max(h, m.offsetHeight); }
     m.remove(); pre.style.height = h + 'px';
   }
-  pre.innerHTML = full('rn');
   sizeTerm(); document.fonts && document.fonts.ready.then(sizeTerm); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(sizeTerm, 120); });
   if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (typing === 0) typeOnce('rn'); } }, { threshold: .5 }).observe(pre);
 
@@ -517,7 +519,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;paddin
     for (;;) {
       box.innerHTML = ''; show('n');
       let prompt = addLine(P + caret());
-      await whenSeen(); await wait(1500);
+      await whenSeen(); await wait(900);
       for (const [cmd, out, k] of steps) {
         await whenSeen(); await wait(500);
         for (let c = 1; c <= cmd.length; c++) {
