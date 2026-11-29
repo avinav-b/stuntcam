@@ -52,17 +52,16 @@ jobs:
           UDID: ${{ steps.stuntcam.outputs.udid }}
         run: |
           brew install xcodegen
-          swift tools/mkqr.swift fixtures/e2e/UITests "from the test bundle"
+          swift tools/mkqr.swift "$RUNNER_TEMP" "from the test bundle"   # TEMPORARY: why didn't this one scan
           (cd fixtures/e2e && xcodegen)
           xcodebuild build-for-testing -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -quiet
-          ts() { echo "TS $1: $(xcrun simctl list -j devices | jq -c --arg u "$UDID" '.devices[][] | select(.udid == $u) | {lastBootedAt, lastUsedAt}') arm.json at=$(jq .at "$HOME/Library/Application Support/stuntcam/sims/$UDID/arm.json") now=$(date -u +%FT%TZ)"; }
-          ts "before install"
           xcrun simctl install "$UDID" "$DD/Build/Products/Debug-iphonesimulator/E2E.app"
-          ts "after install"
           xcrun simctl privacy "$UDID" grant camera dev.stuntcam.e2e
-          ts "after grant"
-          stuntcam source --udid "$UDID" scene && echo "TS source ok after grant"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TEMPORARY-mkqr
+          path: ${{ runner.temp }}/qr.png
       - name: UI test, as the action armed it
         env:
           UDID: ${{ steps.stuntcam.outputs.udid }}
@@ -71,21 +70,6 @@ jobs:
           echo "first run: $mode mode" | tee -a "$GITHUB_STEP_SUMMARY"
           stuntcam exec -- xcodebuild test-without-building -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -resultBundlePath "$RESULTS/first"
-      - name: TEMPORARY diagnosis, the bundled image
-        if: always()
-        env:
-          UDID: ${{ steps.stuntcam.outputs.udid }}
-        run: |
-          home="$HOME/Library/Application Support/stuntcam"
-          echo "TS after the UI test: $(xcrun simctl list -j devices | jq -c --arg u "$UDID" '.devices[][] | select(.udid == $u) | {lastBootedAt, lastUsedAt}') arm.json at=$(jq .at "$home/sims/$UDID/arm.json")"
-          png="$DD/Build/Products/Debug-iphonesimulator/E2EUITests-Runner.app/PlugIns/E2EUITests.xctest/qr.png"
-          xcrun simctl launch "$UDID" dev.stuntcam.e2e
-          sleep 5
-          for f in "$png" "$PWD/fixtures/e2e/UITests/qr.png" "$PWD/fixtures/media/qr.png"; do
-            echo "== $f"; printf 'source=image:%s\n' "$f" > "$home/sims/$UDID/control"; sleep 5
-          done
-          echo "source=scene" > "$home/sims/$UDID/control"
-          grep -h -A2 "barcode detect\|source applied" "$home/logs/$UDID"/dylib-*.log | tail -40
       - name: Re-arm in the other mode
         env:
           UDID: ${{ steps.stuntcam.outputs.udid }}

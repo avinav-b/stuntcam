@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Switches the camera mid-test with packaging/xcuitest/Stuntcam.swift: a qr: source set before launch, one switched
-// live (spaces and non-ASCII text, percent-encoded on the way), and an image from this test bundle (qr.png, a QR code
-// of "from the test bundle", made by tools/mkqr.swift before the build). The app must read each one back.
+// live (spaces and non-ASCII text, percent-encoded on the way), and an image from this test bundle (fixtures/media/qr.png,
+// a QR code of M1B-QR-OK; the scene's own code says something else). The app must read each one back.
 import XCTest
 
 final class SwitchSourceUITests: XCTestCase {
@@ -21,7 +21,7 @@ final class SwitchSourceUITests: XCTestCase {
 
         let image = try XCTUnwrap(Bundle(for: Self.self).path(forResource: "qr", ofType: "png"))
         try Stuntcam.source("image:" + image)
-        expectPayload(app, "qr from the test bundle")
+        expectPayload(app, "qr M1B-QR-OK")
     }
 
     // the grant before the run normally answers this; if the alert shows anyway, allow it

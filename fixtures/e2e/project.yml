@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# XcodeGen spec for the e2e fixture (README.md): `xcodegen` here writes E2E.xcodeproj. UITests/qr.png is made by
-# tools/mkqr.swift first (not committed).
+# XcodeGen spec for the e2e fixture (README.md): `xcodegen` here writes E2E.xcodeproj.
 name: E2E
 options:
   bundleIdPrefix: dev.stuntcam.e2e
@@ -28,6 +27,8 @@ targets:
     sources:
       - UITests
       - path: ../../packaging/xcuitest/Stuntcam.swift
+      - path: ../media/qr.png   # a QR code of M1B-QR-OK; Xcode re-encodes it (CgBI) in the bundle
+        buildPhase: resources
     dependencies:
       - target: E2E
     settings:

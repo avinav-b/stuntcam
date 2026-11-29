@@ -142,6 +142,25 @@ func (s *simStatus) readBootEnv(device simctl.Device) bootArm {
 	return found
 }
 
+// bootArmedThisBoot reports whether a boot-mode record is about the sim's current boot, as status decides it: the
+// boot environment, when it can be read, says whether this boot has the stub from this home's sim dir (a `down` since
+// leaves it there). Unread, the record's time against the sim's boot time decides (arm.SameBoot). The time alone isn't
+// enough on Xcode 27: simctl reports no lastBootedAt there, and its lastUsedAt also moves when xcodebuild builds for
+// or tests on the sim, which SameBoot would take for a reboot.
+func bootArmedThisBoot(device simctl.Device, record arm.Record) bool {
+	if record.Mode != arm.Boot || device.State != simctl.Booted {
+		return false
+	}
+
+	env, err := bootEnv(device.UDID)
+	if err != nil {
+		return arm.SameBoot(record, true, device.LastBooted)
+	}
+
+	stub, dir := procenv.Armed(env, artifacts.StubName)
+	return stub && (dir == "" || filepath.Clean(dir) == home.Sim(device.UDID))
+}
+
 // setMode decides s.Mode and s.Note, and s.ArmedAt when the record's arming is in effect, from the sim's state, its
 // arm record (record, if hasRecord), whether it has a `current`, and its boot environment. Each step returns once it
 // has decided, so a later step starts from what the earlier ones ruled out.

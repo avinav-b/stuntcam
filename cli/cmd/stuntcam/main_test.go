@@ -57,6 +57,49 @@ func TestControllableNotRunning(t *testing.T) {
 	}
 }
 
+// Xcode 27 reports no lastBootedAt, and its lastUsedAt moves when xcodebuild builds for or tests on the sim, so a
+// boot-mode record can be older than the reported boot time while this boot is still armed. The boot environment
+// decides then: the stub from this home's sim dir means the same boot; no stub means a reboot without stuntcam.
+func TestSetControlBootModeAfterXcodebuild(t *testing.T) {
+	t.Setenv("SIMCAM_HOME", t.TempDir())
+	old := bootEnv
+	defer func() { bootEnv = old }()
+	now := time.Now()
+	// armed 5 minutes ago; xcodebuild moved lastUsedAt to a minute ago
+	d := simctl.Device{UDID: "U", Name: "iPhone", State: "Booted", LastBooted: now.Add(-time.Minute)}
+	home.WriteCurrent("U", "/h/builds/b/libsimcamloader.dylib")
+	arm.WriteRecord("U", arm.Record{Mode: arm.Boot, At: now.Add(-5 * time.Minute).Unix(), Vars: []string{"SIMCAM_CONTROL"}})
+	stub := "/h/builds/09908f5dbe40/libsimcamstub.dylib"
+
+	bootEnv = func(string) (map[string]string, error) {
+		return map[string]string{"DYLD_INSERT_LIBRARIES": stub, "SIMCAM_SIM_DIR": home.Sim("U")}, nil
+	}
+	if err := setControl(d, "source", "scene"); err != nil {
+		t.Fatalf("this boot is armed (stub in the boot environment): %v", err)
+	}
+	if !bootArmedThisBoot(d, arm.Record{Mode: arm.Boot, At: now.Add(-5 * time.Minute).Unix()}) {
+		t.Fatal("up and env must see the same boot too")
+	}
+
+	bootEnv = func(string) (map[string]string, error) { return map[string]string{"DYLD_ROOT_PATH": "/rt"}, nil }
+	if err := setControl(d, "source", "scene"); err == nil || !strings.Contains(err.Error(), "--reboot") {
+		t.Fatalf("rebooted without stuntcam (no stub): %v", err)
+	}
+
+	bootEnv = func(string) (map[string]string, error) {
+		return map[string]string{"DYLD_INSERT_LIBRARIES": stub, "SIMCAM_SIM_DIR": "/other/home/sims/U"}, nil
+	}
+	if err := setControl(d, "source", "scene"); err == nil {
+		t.Fatal("armed from another home's sim dir: its apps poll that home's control file, not this one")
+	}
+
+	// unreadable: the timestamps decide, as before
+	bootEnv = func(string) (map[string]string, error) { return nil, os.ErrPermission }
+	if err := setControl(d, "source", "scene"); err == nil {
+		t.Fatal("unreadable boot environment and a record older than the boot time: an earlier boot")
+	}
+}
+
 func TestSetControl(t *testing.T) {
 	t.Setenv("SIMCAM_HOME", t.TempDir())
 	now := time.Now()

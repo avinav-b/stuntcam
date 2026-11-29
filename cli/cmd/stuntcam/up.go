@@ -102,8 +102,7 @@ func cmdUp(args []string) error {
 			"--reboot", device.Name, record.Pid)
 	}
 
-	bootArmedThisBoot := recordErr == nil && arm.SameBoot(record, device.State == simctl.Booted, device.LastBooted)
-	if bootArmedThisBoot && !opts.reboot {
+	if recordErr == nil && bootArmedThisBoot(device, record) && !opts.reboot {
 		switch requestedMode {
 		case arm.Launchd:
 			// launchd ignores DYLD_INSERT_LIBRARIES once a boot environment set it (setenv returns 0, getenv reads "")
@@ -186,9 +185,7 @@ func refuseUnchangeableArm(device simctl.Device, mode arm.Mode, reboot bool) err
 	}
 
 	record, err := arm.ReadRecord(device.UDID)
-	bootArmedThisBoot := err == nil && record.Mode == arm.Boot &&
-		arm.SameBoot(record, device.State == simctl.Booted, device.LastBooted)
-	if bootArmedThisBoot && mode == arm.Launchd {
+	if err == nil && bootArmedThisBoot(device, record) && mode == arm.Launchd {
 		// its boot environment already has the stub, and launchctl setenv can't override what was set at boot (on iOS
 		// 27.0 the boot values never read back, so every attempt failed as "did not stick")
 		return usagef("%s is booted armed in boot mode, which launchd mode can't change: `stuntcam up` keeps boot "+

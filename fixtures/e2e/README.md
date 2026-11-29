@@ -7,8 +7,7 @@ the picture mid-test with [`packaging/xcuitest/Stuntcam.swift`](../../packaging/
 By hand, on an armed simulator (`stuntcam up --udid <udid>`), from the repo root:
 
 ```sh
-swift tools/mkqr.swift fixtures/e2e/UITests "from the test bundle"   # the test's image, UITests/qr.png
-(cd fixtures/e2e && xcodegen)                                         # E2E.xcodeproj
+(cd fixtures/e2e && xcodegen)   # writes E2E.xcodeproj
 stuntcam exec -- xcodebuild test -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
   -destination "platform=iOS Simulator,id=<udid>"
 ```
