@@ -18,9 +18,11 @@ jobs:
           -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
 ```
 
-The action installs the stuntcam of the tag you pin, puts `stuntcam` on `PATH`, creates a `stuntcam-ci` iPhone on the
-newest iOS runtime and arms it in boot mode. It also caches the self-test's verdict, so later runs skip the self-test.
-Use a release tag: the action is in releases after 1.2.0.
+The action installs the stuntcam of the tag you pin and puts `stuntcam` on `PATH`. It creates a `stuntcam-ci` iPhone on
+the newest iOS runtime, boots it once (a new simulator's first boot takes a minute or more on a hosted runner), and arms
+it in boot mode. On a slow runner the armed boot can fall back to launchd mode; UI tests through `stuntcam exec` get the
+camera either way. When the release ships no self-test verdict for the runner's runtime, the action caches the one it
+measures, so later runs skip the self-test. Use a release tag: the action is in releases after 1.2.0.
 
 | Input | Default | Does |
 |---|---|---|
@@ -66,6 +68,7 @@ try Stuntcam.source("image:" + photo)
 
 `Stuntcam.orient("landscapeLeft")` rotates the virtual device. Run the tests through `stuntcam exec`, in boot or launchd
 mode. Without an armed simulator, `Stuntcam.source` throws an error that says so.
+[`fixtures/e2e`](../fixtures/e2e/README.md) is a complete example.
 
 ### Detox
 
