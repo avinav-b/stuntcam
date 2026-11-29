@@ -24,6 +24,9 @@ it in boot mode. On a slow runner the armed boot can fall back to launchd mode; 
 camera either way. When the release ships no self-test verdict for the runner's runtime, the action caches the one it
 measures, so later runs skip the self-test. Use a release tag: the action is in releases after 1.2.0.
 
+If you pass `udid` for a simulator you just created, boot it once yourself first (`xcrun simctl bootstatus <udid> -b`,
+then `xcrun simctl shutdown <udid>`): `stuntcam up` waits two minutes for a boot.
+
 | Input | Default | Does |
 |---|---|---|
 | `version` | the tag's | stuntcam version from npm |
@@ -58,8 +61,9 @@ func testExpiredTicket() throws {
 }
 ```
 
-`Stuntcam.source` takes what `stuntcam source` takes: `scene`, `qr:TEXT`, or `image:` / `video:` with an absolute
-path. A file in your test bundle works:
+`Stuntcam.source` takes `scene`, `qr:TEXT`, or `image:` / `video:` with an absolute path. Unlike `stuntcam source`, it
+doesn't copy the file, so the simulator must be able to read it where it is: a file in your test bundle works, a file in
+`~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive doesn't (`Stuntcam.source` throws).
 
 ```swift
 let photo = Bundle(for: Self.self).path(forResource: "receipt", ofType: "jpg")!
@@ -76,12 +80,14 @@ Detox sets its own libraries on every launch, so use launchd mode and give Detox
 stuntcam ahead of its own library:
 
 ```sh
+export SIM=<udid>
 npx stuntcam up --mode launchd --udid "$SIM"
 eval "$(npx stuntcam env --udid "$SIM")"
 npx detox test
 ```
 
-Detox tests run in Node on the Mac, so a test can switch the picture itself:
+Point Detox at that simulator, or it may boot another one, unarmed: in `.detoxrc.js`, give the device
+`device: { id: process.env.SIM }`. Detox tests run in Node on the Mac, so a test can switch the picture itself:
 
 ```js
 const { execFileSync } = require('child_process');

@@ -77,15 +77,18 @@ runs:
         echo "verdicts=${SIMCAM_HOME:-$HOME/Library/Application Support/stuntcam}/verdicts" >> "$GITHUB_OUTPUT"
         echo "cache=$RUNNER_TEMP/stuntcam-verdict-cache" >> "$GITHUB_OUTPUT"
         # runtime builds, e.g. 23D8133-24A434: a new runtime build starts from no cached verdicts (sed matches nothing safely)
-        rt="$(xcrun simctl list runtimes | sed -nE 's/^iOS [0-9.]+ \([0-9.]+ - ([0-9A-Za-z]+)\).*/\1/p' | paste -sd- -)"
+        # sorted: simctl lists them in no fixed order
+        rt="$(xcrun simctl list runtimes | sed -nE 's/^iOS [0-9.]+ \([0-9.]+ - ([0-9A-Za-z]+)\).*/\1/p' | sort -u | paste -sd- -)"
         echo "key=stuntcam-verdicts-$(printf '%s' "$v" | tr -c 'A-Za-z0-9.' '-')-${rt:-none}" >> "$GITHUB_OUTPUT"
+        # each job saves under a key of its own: matrix jobs of one run would otherwise race for the same key
+        echo "nonce=$(uuidgen)" >> "$GITHUB_OUTPUT"
     - name: Restore cached canary passes
       # Verdicts are cached. The key is new on every run (actions/cache never overwrites a key), so each run
       # saves what it measured; restore-keys pick the newest entry for this stuntcam build and these runtimes.
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
-        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ steps.install.outputs.nonce }}
         restore-keys: |
           ${{ steps.install.outputs.key }}-
     - name: Use the cached passes
@@ -202,4 +205,4 @@ runs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.install.outputs.cache }}
-        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.install.outputs.key }}-${{ github.run_id }}-${{ steps.install.outputs.nonce }}

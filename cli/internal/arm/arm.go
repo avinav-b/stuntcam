@@ -143,7 +143,9 @@ func Prepare(udid string, set artifacts.Set) error {
 const sameBootSlack = 5
 
 // SameBoot reports whether a boot-mode record is about the sim's current boot: the sim is booted, and hasn't booted
-// again since the record. The boot time is lastBootedAt, or lastUsedAt on Xcode 27.
+// again since the record. The boot time is lastBootedAt, or lastUsedAt on Xcode 27, which also moves when xcodebuild
+// builds for or tests on the sim: callers ask the boot environment first (bootArmedThisBoot) and use this only when it
+// can't be read.
 // An unknown boot time counts as a different boot. That is the safe direction: nothing assumes a boot environment
 // that may be gone.
 func SameBoot(r Record, booted bool, lastBooted time.Time) bool {

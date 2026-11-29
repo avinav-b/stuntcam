@@ -7,8 +7,10 @@
 //     try Stuntcam.source("scene")
 //     try Stuntcam.orient("landscapeLeft")
 //
-// Sources: scene, image:PATH, video:PATH and qr:TEXT, as in `stuntcam source`. PATH is absolute; a file in the test
-// bundle works. Orientations: portrait, upsideDown, landscapeLeft, landscapeRight, auto.
+// Sources: scene, image:PATH, video:PATH and qr:TEXT, as in `stuntcam source`. PATH is absolute and must be readable
+// from the simulator: a file in the test bundle works. Unlike `stuntcam source`, nothing is copied, so a file in a
+// privacy-protected folder (~/Documents, ~/Desktop, ~/Downloads, iCloud Drive) can't be used. The webcam source needs
+// `stuntcam source webcam` on the Mac. Orientations: portrait, upsideDown, landscapeLeft, landscapeRight, auto.
 //
 // How: an armed simulator gives every process SIMCAM_CONTROL, the path of a file on the Mac that the camera polls.
 // This writes its source= or orientation= line, keeps the other lines, and takes the same lock as the stuntcam command.
@@ -17,7 +19,7 @@ import Foundation
 enum Stuntcam {
     enum Failure: Error, CustomStringConvertible {
         case notArmed
-        case qrTooLong(Int)
+        case badArgument(String)
         case io(String)
 
         var description: String {
@@ -25,8 +27,8 @@ enum Stuntcam {
             case .notArmed:
                 return "stuntcam: SIMCAM_CONTROL isn't set in this test runner. Arm the simulator with `stuntcam up` "
                     + "and run the tests with `stuntcam exec -- xcodebuild test …`"
-            case .qrTooLong(let bytes):
-                return "stuntcam: the qr: text is \(bytes) bytes; a QR code holds at most 2331"
+            case .badArgument(let what):
+                return "stuntcam: \(what)"
             case .io(let what):
                 return "stuntcam: \(what)"
             }
@@ -35,12 +37,24 @@ enum Stuntcam {
 
     /// Shows `spec` in every app on this simulator, now and at later launches.
     static func source(_ spec: String) throws {
-        guard spec.hasPrefix("qr:") else {
+        if spec == "scene" {
             return try set("source", spec)
         }
+        if spec.hasPrefix("image:") || spec.hasPrefix("video:") {
+            let path = String(spec.dropFirst(6))
+            guard path.hasPrefix("/"), FileManager.default.isReadableFile(atPath: path) else {
+                throw Failure.badArgument("\(spec): the simulator can't read that file (give an absolute path, "
+                    + "not in ~/Documents, ~/Desktop, ~/Downloads or iCloud Drive)")
+            }
+            return try set("source", spec)
+        }
+        guard spec.hasPrefix("qr:") else {
+            throw Failure.badArgument("\(spec): the source must be scene, image:PATH, video:PATH or qr:TEXT")
+        }
+
         let text = Array(spec.dropFirst(3).utf8)
-        guard text.count <= 2331 else {
-            throw Failure.qrTooLong(text.count)
+        guard !text.isEmpty, text.count <= 2331 else {
+            throw Failure.badArgument("the qr: text is \(text.count) bytes; a QR code holds 1 to 2331")
         }
         // the engine reads qr: text percent-encoded: '%', space, control bytes and bytes from 0x7f up as %XX
         var encoded = "qr:"
@@ -54,9 +68,14 @@ enum Stuntcam {
         try set("source", encoded)
     }
 
-    /// Sets the virtual device orientation (UIDevice names), or `auto`.
+    /// Sets the virtual device orientation (UIDevice names, any case), or `auto`.
     static func orient(_ orientation: String) throws {
-        try set("orientation", orientation)
+        let names = ["portrait": "portrait", "upsidedown": "upsideDown", "portraitupsidedown": "upsideDown",
+                     "landscapeleft": "landscapeLeft", "landscaperight": "landscapeRight", "auto": "auto"]
+        guard let name = names[orientation.lowercased()] else {
+            throw Failure.badArgument("\(orientation): use portrait, upsideDown, landscapeLeft, landscapeRight or auto")
+        }
+        try set("orientation", name)
     }
 
     private static func set(_ key: String, _ value: String) throws {

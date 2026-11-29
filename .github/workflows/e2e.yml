@@ -66,6 +66,9 @@ jobs:
         run: |
           mode="$(stuntcam status --json | jq -r --arg u "$UDID" '.[] | select(.UDID == $u) | .Mode')"
           echo "${{ matrix.mode }} arm: $mode mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ ${{ matrix.mode }} == default && $mode != boot ]]; then
+            echo "::warning::the armed boot fell back to launchd mode on this runner: boot mode wasn't tested"
+          fi
           stuntcam exec -- xcodebuild test-without-building -project fixtures/e2e/E2E.xcodeproj -scheme E2E \
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DD" -resultBundlePath "$RESULTS/test"
       - name: What the camera did
