@@ -10,7 +10,8 @@
 // Sources: scene, image:PATH, video:PATH and qr:TEXT, as in `stuntcam source`. PATH is absolute and must be readable
 // from the simulator: a file in the test bundle works. Unlike `stuntcam source`, nothing is copied, so a file in a
 // privacy-protected folder (~/Documents, ~/Desktop, ~/Downloads, iCloud Drive) can't be used. The webcam source needs
-// `stuntcam source webcam` on the Mac. Orientations: portrait, upsideDown, landscapeLeft, landscapeRight, auto.
+// `stuntcam source webcam` on the Mac (switching away from it here leaves the camera helper to quit on its own, after
+// 10 minutes unused). Orientations: portrait, upsideDown, landscapeLeft, landscapeRight, auto.
 //
 // How: an armed simulator gives every process SIMCAM_CONTROL, the path of a file on the Mac that the camera polls.
 // This writes its source= or orientation= line, keeps the other lines, and takes the same lock as the stuntcam command.
@@ -25,8 +26,8 @@ enum Stuntcam {
         var description: String {
             switch self {
             case .notArmed:
-                return "stuntcam: SIMCAM_CONTROL isn't set in this test runner. Arm the simulator with `stuntcam up` "
-                    + "and run the tests with `stuntcam exec -- xcodebuild test …`"
+                return "stuntcam: this simulator isn't armed (no SIMCAM_CONTROL in the test runner, or `stuntcam down` "
+                    + "since). Arm it with `stuntcam up` and run the tests with `stuntcam exec -- xcodebuild test …`"
             case .badArgument(let what):
                 return "stuntcam: \(what)"
             case .io(let what):
@@ -42,7 +43,9 @@ enum Stuntcam {
         }
         if spec.hasPrefix("image:") || spec.hasPrefix("video:") {
             let path = String(spec.dropFirst(6))
-            guard path.hasPrefix("/"), FileManager.default.isReadableFile(atPath: path) else {
+            var isDirectory: ObjCBool = false
+            guard path.hasPrefix("/"), FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),
+                  !isDirectory.boolValue, FileManager.default.isReadableFile(atPath: path) else {
                 throw Failure.badArgument("\(spec): the simulator can't read that file (give an absolute path, "
                     + "not in ~/Documents, ~/Desktop, ~/Downloads or iCloud Drive)")
             }
@@ -79,7 +82,9 @@ enum Stuntcam {
     }
 
     private static func set(_ key: String, _ value: String) throws {
-        guard let path = ProcessInfo.processInfo.environment["SIMCAM_CONTROL"], !path.isEmpty else {
+        // `stuntcam down` removes `current` next to the control file, and apps launched after it get no camera
+        guard let path = ProcessInfo.processInfo.environment["SIMCAM_CONTROL"], !path.isEmpty,
+              FileManager.default.fileExists(atPath: (path as NSString).deletingLastPathComponent + "/current") else {
             throw Failure.notArmed
         }
         guard !value.contains(where: \.isNewline) else {

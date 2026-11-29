@@ -25,7 +25,7 @@ camera either way. When the release ships no self-test verdict for the runner's 
 measures, so later runs skip the self-test. Use a release tag: the action is in releases after 1.2.0.
 
 If you pass `udid` for a simulator you just created, boot it once yourself first (`xcrun simctl bootstatus <udid> -b`,
-then `xcrun simctl shutdown <udid>`): `stuntcam up` waits two minutes for a boot.
+then `xcrun simctl shutdown <udid>`): `stuntcam up` gives up on a boot that isn't finished in two minutes.
 
 | Input | Default | Does |
 |---|---|---|
@@ -101,7 +101,7 @@ it('rejects an expired ticket', async () => {
 
 ### Maestro
 
-Maestro launches apps with `simctl launch`, which works in boot and launchd mode. A flow can't run commands on the Mac,
+Maestro (2.13) launches apps with `simctl launch`, which works in boot and launchd mode. A flow can't run commands on the Mac,
 so set the picture between flows:
 
 ```sh

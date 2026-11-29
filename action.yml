@@ -154,7 +154,12 @@ runs:
         # first boot takes minutes on a hosted runner, longer than `up` waits for a boot, so it boots once unarmed first.
         if [[ "$UP_MODE" == launchd || $created == 1 ]]; then
           start=$SECONDS
-          xcrun simctl bootstatus "$udid" -b >/dev/null
+          # at most 10 minutes: a composite step can't set timeout-minutes, and a hung boot would hold the runner
+          xcrun simctl bootstatus "$udid" -b >/dev/null & boot=$!
+          (sleep 600; kill $boot 2>/dev/null) & watchdog=$!
+          rc=0; wait $boot || rc=$?
+          kill $watchdog 2>/dev/null || true
+          (( rc == 0 )) || { echo "::error::setup-stuntcam: the simulator didn't finish booting in $((SECONDS - start)) s"; exit 1; }
           echo "booted in $((SECONDS - start)) s"
         fi
         if [[ $created == 1 && "$UP_MODE" != launchd ]]; then xcrun simctl shutdown "$udid"; fi
