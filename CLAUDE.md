@@ -25,10 +25,11 @@ of these says so. Check the whole list, and say in the PR which ones changed and
 | `.github/ISSUE_TEMPLATE/bug_report.md` | Bug reporters | Its lists of how a simulator was armed and how the app was launched |
 | `cli` `-h` usage strings | CLI users | A new flag's help text |
 
-The site deploys from `main` as soon as a PR merges, and the skill and README are read from `main` too. So text that
-needs an unreleased version, such as `uses: avinav-b/stuntcam@v<next>`, goes live before that version works: hold such
-a PR until the release is approved on npm (the action installs the npm package, and a staged one can't be installed),
-or say "from <version>" in the text.
+The skill, the README, `docs/` and Context7 are read from `main` as soon as a PR merges. So text that needs an
+unreleased version, such as `uses: avinav-b/stuntcam@v<next>`, goes live before that version works: hold such a PR
+until the release is approved on npm (the action installs the npm package, and a staged one can't be installed), or say
+"from <version>" in the text. stuntcam.dev is not deployed on merge: the maintainer deploys `site/` by hand, so a
+merged change to `site/` needs a note in the PR asking for a deploy.
 
 ## Releases
 
@@ -45,7 +46,8 @@ or say "from <version>" in the text.
 4. The maintainer approves the staged package on npmjs.com, which needs their 2FA. Agents never approve.
 5. Then: `gh workflow run e2e.yml --ref main` to run the action against the new package; move every
    `uses: avinav-b/stuntcam@v…` pin to the new version (`git grep -n 'stuntcam@v'`: the site, `llms.txt`,
-   `context7.json`, the skill, `docs/CI.md`); and merge any docs PRs held for this release.
+   `context7.json`, the skill, `docs/CI.md`); merge any docs PRs held for this release; and ask the maintainer to deploy
+   `site/` if it changed.
 
 ## Testing
 
