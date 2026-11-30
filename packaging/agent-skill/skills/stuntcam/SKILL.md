@@ -47,10 +47,36 @@ npx stuntcam exec -- xcodebuild test -scheme <scheme> -destination "platform=iOS
 
 Use `id=`, not `name=`. `exec` returns the command's exit code.
 
+New picture mid-test (XCUITest): copy
+[Stuntcam.swift](https://github.com/avinav-b/stuntcam/blob/main/packaging/xcuitest/Stuntcam.swift)
+into the UI-test target, then `try Stuntcam.source("qr:<text>")` (or `scene`,
+`image:<absolute path>`, `video:<absolute path>`) inside the test. Running apps
+switch within ~250 ms. Files must be readable by the simulator: put them in the
+test bundle, not `~/Documents`.
+
+## GitHub Actions
+
+```yaml
+- uses: avinav-b/stuntcam@v1.3.0
+  id: stuntcam
+- run: stuntcam exec -- xcodebuild test -scheme <scheme> -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
+```
+
+Creates, boots and arms a simulator; `stuntcam` is then on `PATH`. Inputs:
+`grant`, `mode`, `udid`, `args`. On a slow runner boot mode may fall back to
+launchd mode; `exec` UI tests get the camera either way.
+
 ## Tools that inject libraries (Detox)
 
 `npx stuntcam up --mode launchd --udid <UDID>`, then run the tool after
 `eval "$(npx stuntcam env --udid <UDID>)"`. Shut down a boot-mode simulator first.
+Point Detox at that simulator (`device: { id: "<UDID>" }`). Switch the picture
+from a test with `execFileSync('npx', ['stuntcam', 'source', '--udid', UDID, spec])`.
+
+## Maestro
+
+Arm with `npx stuntcam up` (either mode). Flows can't run shell commands: run
+`npx stuntcam source …` between `maestro test` runs.
 
 ## No camera
 

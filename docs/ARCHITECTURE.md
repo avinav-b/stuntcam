@@ -107,6 +107,8 @@ simulator; a semantic change can still slip past it, and the sentinel latches af
   for orientation, photo data and rotation, writer settings, and Vision's barcode request pinned to revision 1.
 - **Control** (`core/control.inc`). Per-launch settings (`SIMCAM_SOURCE`, `SIMCAM_ORIENT`) and a control file it polls
   every 250 ms: source and orientation changes, interruptions, runtime errors, photo and movie errors for tests.
+  `stuntcam source` and `orient` write it on the Mac; a UI test writes it from inside the simulator with
+  `packaging/xcuitest/Stuntcam.swift` (same lines, same lock).
 - **Safety** (`core/safety.inc`, then `crash_handler.inc`, `markers.inc`, `events_file.inc`, `sentinel_activate.inc`). A
   pause-aware watchdog times the session and photo operations the engine owns (movie operations aren't timed yet): a
   debugger pause or the Mac sleeping doesn't count. A signal handler attributes crashes to the engine. Both write the

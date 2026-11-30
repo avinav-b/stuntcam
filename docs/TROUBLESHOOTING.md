@@ -43,8 +43,7 @@ quieter.
 
 ## Video is slower than the format says
 
-4K at 60 fps records at about 16–32 fps: the simulator encodes in software. Lower formats keep their frame rate, though on a heavily loaded Mac 4K30 and 1080p60 can drop a few frames. A
-hardware-encoded path is planned for v1.1.
+4K at 60 fps records at about 16–32 fps: the simulator encodes in software. Lower formats keep their frame rate, though on a heavily loaded Mac 4K30 and 1080p60 can drop a few frames.
 
 ## The webcam
 
@@ -85,6 +84,18 @@ armed, those tests run and pass, but the app under test has no camera, because X
 process it launches in a test. So run sanitizer UI tests on a simulator stuntcam hasn't boot-armed (shut it down with
 `xcrun simctl shutdown <udid>` and boot it normally, or use another simulator), and keep camera UI tests to runs without
 sanitizers.
+
+## In CI and UI tests
+
+[CI.md](CI.md) shows the setup. What can go wrong:
+
+| What you see | Fix |
+|---|---|
+| `up` says **booted, but not ready in 120 s** on a simulator just created | A new simulator's first boot is slow on hosted runners. Boot it once first (`xcrun simctl bootstatus <udid> -b`, then `xcrun simctl shutdown <udid>`) and run `up` again. The GitHub Action does this for the simulator it creates |
+| `up` says **the armed boot did not bring SpringBoard up in 60 s** and arms launchd mode instead | Normal on a slow runner. UI tests through `stuntcam exec` still get the camera; a hosted (unit) test's host app needs boot mode, so try `up --reboot` again or a faster runner |
+| `Stuntcam.source` throws **this simulator isn't armed** | Run the tests through `stuntcam exec -- xcodebuild test …` on an armed simulator. After `stuntcam down`, run `stuntcam up` again |
+| `Stuntcam.source` throws **the simulator can't read that file** | Use an absolute path to a file the simulator can read, such as one in your test bundle: nothing is copied, so files in `~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive don't work |
+| `stuntcam source` says **rebooted without stuntcam since `up`** right after a build (stuntcam 1.2.0 and older, Xcode 27) | Xcode 27's `xcodebuild` moves the time stuntcam read as the boot time. Fixed in 1.3.0; with 1.2.0, run `stuntcam up` again |
 
 ## Turning stuntcam off
 

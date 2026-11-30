@@ -1,6 +1,8 @@
 # cli: the `stuntcam` command
 
 Go, standard library only. `./build.sh` builds it; `go test ./...` runs the unit tests (no simulator needed).
+In CI and end-to-end tests (the GitHub Action, Detox, Maestro, a new picture from inside a UI test):
+[docs/CI.md](../docs/CI.md).
 
 | Command | Does |
 |---|---|
@@ -13,7 +15,7 @@ Go, standard library only. `./build.sh` builds it; `go test ./...` runs the unit
 | `sentinel ls\|clear [--udid U] [--bundle B]` | Crash/hang records and latches per app |
 | `trace [--json] [--udid U] [--pid N] BUNDLE` | The app's last 64 camera ops, from the newest `trace-<pid>.txt` in its state dir or its container-tmp fallback (`--pid` picks another process's): op, host time, Δ ms from that photo's shutter, settings id; then one line per photo (slot 12, timestamp − slot 12, still-complete and did-finish times; incomplete, out-of-order or time-going-back photos are flagged) and the older traces. Works while the app runs (the file is at most ~150 ms behind) and after it exits. No trace: a message on stderr and exit 1 (no JSON, also with `--json`) |
 | `env [--udid U]` | `export SIMCTL_CHILD_…` lines for per-launch arming |
-| `source [--udid U] [--front NAME] [--back NAME] scene\|image:PATH\|video:PATH\|qr:TEXT\|webcam[:NAME]` | Switches the picture live through the simulator's control file (`$SIMCAM_HOME/sims/<udid>/control`, polled by the engine every 250 ms); apps launched later start with it. Images and videos are copied under `$SIMCAM_HOME/data/<hash>/` first, so a file in `~/Documents` works too. A simulator armed by an older stuntcam needs `up` again. `qr:TEXT`: a QR code of TEXT (see below). `webcam[:NAME]`: the Mac camera (see below) |
+| `source [--udid U] [--front NAME] [--back NAME] scene\|image:PATH\|video:PATH\|qr:TEXT\|webcam[:NAME]` | Switches the picture live through the simulator's control file (`$SIMCAM_HOME/sims/<udid>/control`, polled by the engine every 250 ms); apps launched later start with it. Images and videos are copied under `$SIMCAM_HOME/data/<hash>/` first, so a file in `~/Documents` works too. A simulator armed by an older stuntcam needs `up` again. `qr:TEXT`: a QR code of TEXT (see below). `webcam[:NAME]`: the Mac camera (see below). A UI test writes the same file with [packaging/xcuitest/Stuntcam.swift](../packaging/xcuitest/Stuntcam.swift) |
 | `orient [--udid U] portrait\|upsideDown\|landscapeLeft\|landscapeRight\|auto` | Sets the virtual device orientation live, the same way |
 | `doctor [--json]` | Xcode in use (`DEVELOPER_DIR`, else `xcode-select`) and whether `restore-rules/<its build>.json` exists and is usable; warnings for `DEVELOPER_DIR` ≠ `xcode-select -p` (`…/Xcode.app` and `…/Xcode.app/Contents/Developer` are the same), a running Xcode.app that isn't the one in use, and an armed simulator recorded for another Xcode; several installed Xcodes as information (a warning only with one of those); runtimes, host directory, build signatures, each booted simulator with its boot environment. `--json`: `{version, host, xcode, checks: [{level: ok/warn/fail/info, msg}], failed, booted_sims: [status]}` for bug reports |
 | `exec [--build DIR] -- CMD…` | Runs a command (e.g. `xcodebuild test`, a CI script) so simulators it boots come up armed; for `xcodebuild test` on a launchd-armed or unarmed destination it also inserts a runner hook so UI tests' apps get the camera. Reports which apps used the camera. [Details](#stuntcam-exec) |
@@ -55,7 +57,8 @@ Go, standard library only. `./build.sh` builds it; `go test ./...` runs the unit
 `exec [--build DIR] -- CMD…` runs a command (e.g. `xcodebuild test`, a CI script) with the boot environment exported, so
 simulators it boots with `simctl boot` come up armed; a shut-down `-destination id=…` is booted armed first
 (xcodebuild's own boot doesn't pass `SIMCTL_CHILD_*`). It reports which apps activated the camera and how many launches
-the hook armed.
+the hook armed. On GitHub Actions, the setup action (`action.yml`) installs stuntcam and arms a simulator first
+([docs/CI.md](../docs/CI.md)).
 
 **The runner hook.** When CMD is `xcodebuild test`/`test-without-building` itself and a destination is launchd-armed or
 booted unarmed, it also inserts the runner hook (`libsimcamrunnerhook.dylib`, built by `./build.sh`) into the XCTest

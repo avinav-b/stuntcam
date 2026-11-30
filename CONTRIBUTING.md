@@ -11,5 +11,9 @@ sh tools/spdx-check.sh                  # new source files start with an SPDX-Li
 (cd cli && go test ./...)               # the CLI's tests; no simulator needed
 ```
 
-CI runs the same checks on every pull request (`.github/workflows/checks.yml`). The engine and simulator tests need an
-Apple silicon Mac with Xcode 27: `./build.sh`, then the scripts in `scripts/` (each prints its usage).
+CI runs the same checks on every pull request (`.github/workflows/checks.yml`). A pull request that touches `action.yml`,
+`packaging/xcuitest/` or `fixtures/e2e/` also runs `.github/workflows/e2e.yml`: the action and a UI test on GitHub's
+macOS runner. The engine and simulator tests need an Apple silicon Mac with Xcode 27: `./build.sh`, then the scripts in
+`scripts/` (each prints its usage).
+
+A user-facing change also updates every place that describes it; [CLAUDE.md](CLAUDE.md) lists them.
