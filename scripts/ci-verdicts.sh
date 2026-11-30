@@ -19,7 +19,8 @@
 #   An inconclusive verdict, an unconfirmed fail or a setup error (no runtime list, exit 64) is only a warning. That
 #   runtime ships no verdict.
 #
-# Time: each verify gets $CI_VERDICTS_RUN_S seconds (default 600). Then it gets SIGTERM, and it shuts its device down.
+# Time: each verify gets $CI_VERDICTS_RUN_S seconds (default 900: a boot and an install can take 300 s each). Then it
+#   gets SIGTERM, and it shuts its device down.
 #   If it is still there 90 s later, it gets SIGKILL and its devices are shut down.
 #   A verify starts only if it can end, stop included, within $CI_VERDICTS_BUDGET_S seconds of the start (default
 #   1500). The build job has 45 minutes.
@@ -92,7 +93,7 @@ whole_seconds() {
   fi
 }
 
-RUN_S=$(whole_seconds "${CI_VERDICTS_RUN_S:-600}" CI_VERDICTS_RUN_S 600)
+RUN_S=$(whole_seconds "${CI_VERDICTS_RUN_S:-900}" CI_VERDICTS_RUN_S 900)
 BUDGET_S=$(whole_seconds "${CI_VERDICTS_BUDGET_S:-1500}" CI_VERDICTS_BUDGET_S 1500)
 [[ -n ${SIMCAM_HOME:-} ]] || die "SIMCAM_HOME isn't set (a scratch directory)"
 [[ -x $CLI ]] || die "no $CLI: run scripts/package.sh first"
