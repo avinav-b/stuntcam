@@ -335,8 +335,10 @@ func names(vars []string) []string {
 	return out
 }
 
-// bootReadyWait bounds the wait for a booted sim to be ready (bootstatus).
-const bootReadyWait = 120 * time.Second
+// bootReadyWait bounds the wait for a booted sim to be ready (bootstatus). A new simulator's first boot on a GitHub
+// macOS runner took 64-131 s before bootstatus returned, and up to 324 s in all; 120 s left the 1.3.0 release with no
+// self-test verdict to ship.
+const bootReadyWait = 300 * time.Second
 
 // notReady is the error for a boot that bootstatus didn't see finish in bootReadyWait.
 func notReady(err error) error {
