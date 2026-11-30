@@ -25,7 +25,7 @@ camera either way. When the release ships no self-test verdict for the runner's 
 measures, so later runs skip the self-test. Use a release tag: the action is in releases after 1.2.0.
 
 If you pass `udid` for a simulator you just created, boot it once yourself first (`xcrun simctl bootstatus <udid> -b`,
-then `xcrun simctl shutdown <udid>`): `stuntcam up` gives up on a boot that isn't finished in two minutes.
+then `xcrun simctl shutdown <udid>`): `stuntcam up` gives up on a boot that isn't finished in five minutes (two before 1.3.1).
 
 | Input | Default | Does |
 |---|---|---|
