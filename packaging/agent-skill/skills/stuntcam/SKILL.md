@@ -59,6 +59,7 @@ test bundle, not `~/Documents`.
 ```yaml
 runs-on: xcode-27   # Apple silicon, Xcode 27
 steps:
+  - uses: actions/checkout@v7
   - uses: avinav-b/stuntcam@v1.3.0
     id: stuntcam
     with: { grant: <bundle id> }
@@ -68,9 +69,10 @@ steps:
 ```
 
 Creates, boots and arms a simulator; `stuntcam` is then on `PATH` (call it
-without `npx`). Useful inputs: `grant`, `mode`, `udid`, `args` (all:
-docs/CI.md). On a slow runner boot mode may fall back to launchd mode; `exec`
-UI tests get the camera either way.
+without `npx`). Useful inputs: `grant`, `mode`, `udid`, `args` (all inputs:
+https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md). On a slow runner
+boot mode may fall back to launchd mode; `exec` UI tests get the camera either
+way.
 
 ## Tools that inject libraries (Detox)
 
