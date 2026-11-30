@@ -329,8 +329,15 @@ func (c Ctl) Unsetenv(udid, key string) error {
 	return err
 }
 
-// Install installs an app bundle on the booted device.
+// InstallTimeout bounds an install, at least: on a GitHub macOS runner, installing the canary on a simulator that had
+// just booted took more than DefaultTimeout (the 1.3.1 release's iOS 27.2 self-test, inconclusive with no verdict).
+const InstallTimeout = 300 * time.Second
+
+// Install installs an app bundle on the booted device, within InstallTimeout or the Ctl's own Timeout if longer.
 func (c Ctl) Install(udid, app string) error {
+	if c.Timeout < InstallTimeout {
+		c.Timeout = InstallTimeout
+	}
 	_, err := c.Run(nil, "install", udid, app)
 	return err
 }
