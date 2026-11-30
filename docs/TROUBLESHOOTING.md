@@ -95,7 +95,7 @@ sanitizers.
 | `up` says **the armed boot did not bring SpringBoard up in 60 s** and arms launchd mode instead | Normal on a slow runner. UI tests through `stuntcam exec` still get the camera; a hosted (unit) test's host app needs boot mode, so try `up --reboot` again or a faster runner |
 | `Stuntcam.source` throws **this simulator isn't armed** | Run the tests through `stuntcam exec -- xcodebuild test …` on an armed simulator. After `stuntcam down`, run `stuntcam up` again |
 | `Stuntcam.source` throws **the simulator can't read that file** | Use an absolute path to a file the simulator can read, such as one in your test bundle: nothing is copied, so files in `~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive don't work |
-| `stuntcam source` says **rebooted without stuntcam since `up`** right after a build (stuntcam 1.2.0 and older, Xcode 27) | Xcode 27's `xcodebuild` moves the time stuntcam read as the boot time. Fixed in 1.3.0; with 1.2.0, run `stuntcam up` again |
+| `stuntcam source` says **rebooted without stuntcam since `up`** right after a build (stuntcam 1.2.0 and older, Xcode 27) | Xcode 27's `xcodebuild` moves the time stuntcam read as the boot time, after every build. Fixed in 1.3.0. With 1.2.0, use launchd mode, which doesn't check it (`xcrun simctl shutdown <udid>`, then `stuntcam up --mode launchd --udid <udid>`), or `Stuntcam.source` in UI tests |
 
 ## Turning stuntcam off
 

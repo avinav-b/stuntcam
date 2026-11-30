@@ -320,10 +320,11 @@ npx stuntcam up --reboot</pre></div>
     <div class="code"><pre>npx stuntcam exec -- xcodebuild test -scheme MyApp \
     -destination "platform=iOS Simulator,id=$SIM"</pre></div>
     <p class="note"><svg class="i"><use href="#i-info"/></svg><span>Use <code>id=</code> destinations, not <code>name=</code>.</span></p></li>
-  <li><h3>Or, in GitHub Actions, one step for both</h3>
+  <li><h3>In GitHub Actions, this step replaces step 1</h3>
     <div class="code"><pre>- uses: avinav-b/stuntcam@v1.3.0
-  id: stuntcam</pre></div>
-    <p class="note"><svg class="i"><use href="#i-info"/></svg><span>Installs stuntcam and arms a new simulator; its id is <code>steps.stuntcam.outputs.udid</code>. Detox, Maestro and more: <a href="https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md">CI guide</a>.</span></p></li>
+  id: stuntcam
+  with: { grant: com.example.app }</pre></div>
+    <p class="note"><svg class="i"><use href="#i-info"/></svg><span>Installs stuntcam and arms a new simulator; use <code>steps.stuntcam.outputs.udid</code> as <code>$SIM</code> in step 2. Detox, Maestro and more: <a href="https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md">CI guide</a>.</span></p></li>
 </ol>
 </div>
 </section>
