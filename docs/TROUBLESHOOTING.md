@@ -91,7 +91,7 @@ sanitizers.
 
 | What you see | Fix |
 |---|---|
-| `up` says **booted, but not ready in 120 s** on a simulator just created | A new simulator's first boot is slow on hosted runners. Boot it once first (`xcrun simctl bootstatus <udid> -b`, then `xcrun simctl shutdown <udid>`) and run `up` again. The GitHub Action does this for the simulator it creates |
+| `up` says **booted, but not ready in 300 s** (120 s before 1.3.1) on a simulator just created | A new simulator's first boot is slow on hosted runners. Boot it once first (`xcrun simctl bootstatus <udid> -b`, then `xcrun simctl shutdown <udid>`) and run `up` again. The GitHub Action does this for the simulator it creates |
 | `up` says **the armed boot did not bring SpringBoard up in 60 s** and arms launchd mode instead | Normal on a slow runner. UI tests through `stuntcam exec` still get the camera; a hosted (unit) test's host app needs boot mode, so try `up --reboot` again or a faster runner |
 | `Stuntcam.source` throws **this simulator isn't armed** | Run the tests through `stuntcam exec -- xcodebuild test …` on an armed simulator. After `stuntcam down`, run `stuntcam up` again |
 | `Stuntcam.source` throws **the simulator can't read that file** | Use an absolute path to a file the simulator can read, such as one in your test bundle: nothing is copied, so files in `~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive don't work |

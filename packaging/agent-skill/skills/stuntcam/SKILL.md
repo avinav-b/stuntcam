@@ -60,7 +60,7 @@ test bundle, not `~/Documents`.
 runs-on: xcode-27   # Apple silicon, Xcode 27
 steps:
   - uses: actions/checkout@v7
-  - uses: avinav-b/stuntcam@v1.3.0
+  - uses: avinav-b/stuntcam@v1.3.1
     id: stuntcam
     with: { grant: <bundle id> }
   - run: >
