@@ -32,10 +32,10 @@ or say "from <version>" in the text.
 
 ## Releases
 
-1. A PR bumps `VERSION` and `packaging/agent-skill/.claude-plugin/plugin.json`'s `version` together (`checks.yml`
-   fails if they differ; plugin users get an update only when that version changes, so a skill change held for the
-   release takes the plugin bump with it), and the notes that name a release (`docs/SUPPORT.md` records which package each run used;
-   `docs/TROUBLESHOOTING.md` names the release that fixed things). Not the `uses: avinav-b/stuntcam@v…` pins: see
+1. A PR bumps `VERSION` and `packaging/agent-skill/.claude-plugin/plugin.json`'s `version` together (`checks.yml` fails
+   if they differ; plugin users get an update only when that version changes, so a skill change held for the release
+   takes the plugin bump with it), and the notes that name a release (`docs/SUPPORT.md` records which package each run
+   used; `docs/TROUBLESHOOTING.md` names the release that fixed things). Not the `uses: avinav-b/stuntcam@v…` pins: see
    step 5.
 2. `gh workflow run release.yml --ref main`: a dry run that builds and checks the package and stages nothing.
 3. An annotated tag `v<VERSION>` on that commit, pushed to the public repo. `release.yml` signs the camera helper (the
