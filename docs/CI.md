@@ -11,7 +11,7 @@ jobs:
     runs-on: xcode-27            # GitHub's Apple-silicon image with Xcode 27
     steps:
       - uses: actions/checkout@v7
-      - uses: avinav-b/stuntcam@v1.3.1
+      - uses: avinav-b/stuntcam@v1.3.2
         id: stuntcam
       - run: >
           stuntcam exec -- xcodebuild test -scheme MyAppUITests
