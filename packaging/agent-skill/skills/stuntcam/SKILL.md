@@ -1,6 +1,6 @@
 ---
 name: stuntcam
-description: Use when an iOS app's camera must work in the iOS Simulator (preview, photos, video, QR or barcode scanning), or the Simulator shows no camera or a black preview.
+description: Use when an iOS app's camera must work in the iOS Simulator (preview, photos, video, QR or barcode scanning), including in UI tests and CI, or the Simulator shows no camera or a black preview.
 ---
 
 # stuntcam
@@ -47,10 +47,44 @@ npx stuntcam exec -- xcodebuild test -scheme <scheme> -destination "platform=iOS
 
 Use `id=`, not `name=`. `exec` returns the command's exit code.
 
+New picture mid-test (XCUITest): copy
+[Stuntcam.swift](https://github.com/avinav-b/stuntcam/blob/main/packaging/xcuitest/Stuntcam.swift)
+into the UI-test target, then `try Stuntcam.source("qr:<text>")` (or `scene`,
+`image:<absolute path>`, `video:<absolute path>`) inside the test. Running apps
+switch within ~250 ms. Files must be readable by the simulator: put them in the
+test bundle, not `~/Documents`.
+
+## GitHub Actions
+
+```yaml
+runs-on: xcode-27   # Apple silicon, Xcode 27
+steps:
+  - uses: actions/checkout@v7
+  - uses: avinav-b/stuntcam@v1.3.2
+    id: stuntcam
+    with: { grant: <bundle id> }
+  - run: >
+      stuntcam exec -- xcodebuild test -scheme <scheme>
+      -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
+```
+
+Creates, boots and arms a simulator; `stuntcam` is then on `PATH` (call it
+without `npx`). Useful inputs: `grant`, `mode`, `udid`, `args` (all inputs:
+https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md). On a slow runner
+boot mode may fall back to launchd mode; `exec` UI tests get the camera either
+way.
+
 ## Tools that inject libraries (Detox)
 
 `npx stuntcam up --mode launchd --udid <UDID>`, then run the tool after
 `eval "$(npx stuntcam env --udid <UDID>)"`. Shut down a boot-mode simulator first.
+Point Detox at that simulator (`device: { id: "<UDID>" }`). Switch the picture
+from a test with `execFileSync('npx', ['stuntcam', 'source', '--udid', UDID, spec])`.
+
+## Maestro
+
+Arm with `npx stuntcam up` (either mode). Flows can't run shell commands: run
+`npx stuntcam source …` between `maestro test` runs.
 
 ## No camera
 

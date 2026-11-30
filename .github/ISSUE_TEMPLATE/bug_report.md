@@ -33,8 +33,8 @@ you need to, but keep the rest of the output as printed.
 - Xcode (`xcodebuild -version`, both lines):
 - Simulator runtime and device (e.g. iOS 27.0 (24A434), iPhone 17 Pro):
 - Mac (Apple silicon model) and macOS version:
-- How the simulator was armed: <!-- boot mode (`stuntcam up` booted it, or `up --reboot`) / launchd mode (`up` on a running simulator, `--mode launchd`) / `stuntcam exec` / other -->
-- How the app was launched: <!-- Xcode ⌘R / ⌘U / `xcodebuild test` / `expo run:ios` / `flutter run` / `simctl launch` / Detox / other -->
+- How the simulator was armed: <!-- boot mode (`stuntcam up` booted it, or `up --reboot`) / launchd mode (`up` on a running simulator, `--mode launchd`) / `stuntcam exec` / the GitHub Action / other -->
+- How the app was launched: <!-- Xcode ⌘R / ⌘U / `xcodebuild test` / `expo run:ios` / `flutter run` / `simctl launch` / Detox / Maestro / other -->
 - What your app uses for the camera: <!-- AVFoundation directly / VisionCamera (version) / expo-camera (version) / Flutter `camera` (version) / `mobile_scanner` (version) / other -->
 
 ### `stuntcam doctor --json`

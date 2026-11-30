@@ -19,6 +19,8 @@ npx stuntcam doctor      # explains why the camera isn't showing
 - Xcode: Run (⌘R) and Xcode tests need boot mode. With the simulator shut down, `npx stuntcam up --udid <simulator>` boots it armed; if it's already booted, use `npx stuntcam up --reboot`. Then Run as usual.
 - Flutter: `npx stuntcam up`, then `flutter run`
 - UI tests and CI: `npx stuntcam up --udid $SIM --grant com.example.app` (grants camera and microphone), then `npx stuntcam exec -- xcodebuild test -scheme MyApp -destination "platform=iOS Simulator,id=$SIM"`. `exec` passes the command's exit code through. Use `id=` destinations, not `name=`.
+- GitHub Actions (stuntcam 1.3+): `uses: avinav-b/stuntcam@v1.3.2` installs stuntcam and arms a simulator in one step (output `udid`).
+- A new picture from inside a UI test: copy `packaging/xcuitest/Stuntcam.swift` into the UI-test target and call `try Stuntcam.source("qr:TICKET-42")` (or `image:`, `video:` with a path in the test bundle, or `scene`). Running apps switch within about 250 ms. Detox (launchd mode with `eval "$(npx stuntcam env)"`) and Maestro: run `npx stuntcam source …` between steps (Detox, from the test) or between `maestro test` runs (Maestro).
 - Your own picture: `npx stuntcam source image:/path/photo.png` or `npx stuntcam source video:/path/clip.mov`; a QR code: `npx stuntcam source qr:'https://example.com'`; `npx stuntcam source scene` goes back to the built-in test scene.
 
 ## What your app gets
@@ -60,6 +62,7 @@ From each tool's own documentation, read 15 Nov 2026; serve-sim's barcode result
 - [GitHub repository](https://github.com/avinav-b/stuntcam): source, README, issues
 - [npm package](https://www.npmjs.com/package/stuntcam)
 - [All CLI commands](https://github.com/avinav-b/stuntcam/blob/main/cli/README.md)
+- [CI and end-to-end tests](https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md): GitHub Action, XCUITest, Detox, Maestro
 - [Troubleshooting](https://github.com/avinav-b/stuntcam/blob/main/docs/TROUBLESHOOTING.md)
 - [Architecture](https://github.com/avinav-b/stuntcam/blob/main/docs/ARCHITECTURE.md)
 - [Support matrix](https://github.com/avinav-b/stuntcam/blob/main/docs/SUPPORT.md)

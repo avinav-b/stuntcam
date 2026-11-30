@@ -246,6 +246,7 @@ dialog::backdrop{background:rgba(7,12,34,.35);backdrop-filter:blur(2px)}
   <h4>Reference</h4>
   <ul>
     <li><a href="https://github.com/avinav-b/stuntcam/blob/main/cli/README.md">CLI reference</a></li>
+    <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md">CI and UI tests</a></li>
     <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting guide</a></li>
     <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/SUPPORT.md">What's tested</a></li>
     <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/ARCHITECTURE.md">How it works</a></li>
@@ -319,6 +320,11 @@ npx stuntcam up --reboot</pre></div>
     <div class="code"><pre>npx stuntcam exec -- xcodebuild test -scheme MyApp \
     -destination "platform=iOS Simulator,id=$SIM"</pre></div>
     <p class="note"><svg class="i"><use href="#i-info"/></svg><span>Use <code>id=</code> destinations, not <code>name=</code>.</span></p></li>
+  <li><h3>In GitHub Actions, this step replaces step 1</h3>
+    <div class="code"><pre>- uses: avinav-b/stuntcam@v1.3.2
+  id: stuntcam
+  with: { grant: com.example.app }</pre></div>
+    <p class="note"><svg class="i"><use href="#i-info"/></svg><span>Installs stuntcam and arms a new simulator; then run step 2 as <code>stuntcam exec …</code>, without <code>npx</code> (the action puts it on <code>PATH</code>), with <code>steps.stuntcam.outputs.udid</code> as <code>$SIM</code>. Detox, Maestro and more: <a href="https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md">CI guide</a>.</span></p></li>
 </ol>
 </div>
 </section>
@@ -332,6 +338,7 @@ npx stuntcam up --reboot</pre></div>
   <li><div class="top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v.01M14 20h.01M17 17h3v3h-3z"/></svg></span><span><b>A QR code</b><span class="d">Of any text or link</span></span></div><span data-cmd>npx stuntcam source qr:'https://example.com'</span></li>
   <li><div class="top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b>Your Mac's camera</b><span class="d">macOS asks for access once</span></span></div><span data-cmd>npx stuntcam source webcam</span></li>
   <li><div class="top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></span><span><b>Built-in test scene</b><span class="d">The default, with codes to scan</span></span></div><span data-cmd>npx stuntcam source scene</span></li>
+  <li><div class="top"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></span><span><b>From a UI test</b><span class="d">Mid-test, with <a href="https://github.com/avinav-b/stuntcam/blob/main/packaging/xcuitest/Stuntcam.swift">Stuntcam.swift</a></span></span></div><span data-cmd>try Stuntcam.source("qr:TICKET-42")</span></li>
 </ul>
 </section>
 
@@ -420,6 +427,7 @@ npx stuntcam up --reboot</pre></div>
 <h2><a href="#next">Next steps</a></h2>
 <ul class="links">
   <li><a href="https://github.com/avinav-b/stuntcam/blob/main/cli/README.md"><span><b>CLI reference</b><span class="d">Every command and flag</span></span><svg class="i arrow"><use href="#i-arrow"/></svg></a></li>
+  <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md"><span><b>CI and UI tests</b><span class="d">GitHub Actions, XCUITest, Detox, Maestro</span></span><svg class="i arrow"><use href="#i-arrow"/></svg></a></li>
   <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/TROUBLESHOOTING.md"><span><b>Troubleshooting guide</b><span class="d">Every known problem and fix</span></span><svg class="i arrow"><use href="#i-arrow"/></svg></a></li>
   <li><a href="https://github.com/avinav-b/stuntcam/blob/main/docs/SUPPORT.md"><span><b>What's tested</b><span class="d">Xcode builds, runtimes, frameworks</span></span><svg class="i arrow"><use href="#i-arrow"/></svg></a></li>
   <li><a href="https://github.com/avinav-b/stuntcam/issues/new/choose"><span><b>Report a bug</b><span class="d">Include <code>stuntcam doctor --json</code></span></span><svg class="i arrow"><use href="#i-arrow"/></svg></a></li>

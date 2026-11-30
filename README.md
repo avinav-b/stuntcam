@@ -23,6 +23,7 @@ Needs an Apple silicon Mac and Xcode 27. Works with AVFoundation, VisionCamera 5
 - **Your own image or video** as the camera, or the built-in test scene
 - **QR codes from text**, generated for you
 - **Live switching**: change the picture while your app runs, no relaunch
+- **UI tests and CI**: a GitHub Action, and a new picture from inside a UI test
 
 ## Usage
 

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # checks: on every push and pull request, fail on anything that shouldn't be public (tools/privacy-check.sh), a source
-# file without its SPDX line (tools/spdx-check.sh), or a CLI that doesn't build, vet or pass its tests on Linux and as
-# darwin. The engine and simulator tests need a Mac; they run in release.yml and on the maintainer's machine.
+# file without its SPDX line (tools/spdx-check.sh), an agent-skill plugin version that isn't VERSION, a context7.json
+# rule over 255 characters, or a CLI that doesn't build, vet or pass its tests on Linux and as darwin. The engine and
+# simulator tests need a Mac; they run in release.yml and on the maintainer's machine.
 name: checks
 on:
   push:
@@ -20,6 +21,12 @@ jobs:
         run: sh tools/privacy-check.sh
       - name: SPDX headers
         run: sh tools/spdx-check.sh
+      - name: Plugin version is VERSION
+        run: |
+          v="$(cat VERSION)"; p="$(jq -r .version packaging/agent-skill/.claude-plugin/plugin.json)"
+          [ "$p" = "$v" ] || { echo "::error::packaging/agent-skill/.claude-plugin/plugin.json has version $p, VERSION says $v: bump both"; exit 1; }
+      - name: context7 rules fit Context7's 255-character limit
+        run: jq -e '[.rules[] | length] | max <= 255' context7.json > /dev/null || { echo "::error::a context7.json rule is over 255 characters"; exit 1; }
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: '1.27.x'
