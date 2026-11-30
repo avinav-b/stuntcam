@@ -33,16 +33,18 @@ or say "from <version>" in the text.
 ## Releases
 
 1. A PR bumps `VERSION` and `packaging/agent-skill/.claude-plugin/plugin.json`'s `version` together (`checks.yml`
-   fails if they differ). Search the docs for the old and new version numbers (`docs/SUPPORT.md` records which package
-   each run used; `docs/TROUBLESHOOTING.md` names the release that fixed things).
+   fails if they differ), and the notes that name a release (`docs/SUPPORT.md` records which package each run used;
+   `docs/TROUBLESHOOTING.md` names the release that fixed things). Not the `uses: avinav-b/stuntcam@v…` pins: see
+   step 5.
 2. `gh workflow run release.yml --ref main`: a dry run that builds and checks the package and stages nothing.
 3. An annotated tag `v<VERSION>` on that commit, pushed to the public repo. `release.yml` signs the camera helper (the
    `helper-signing` environment and the `HELPER_TEAM_ID` variable), builds the package and stages it on npm (the
    `npm-release` environment). The tag also makes `uses: avinav-b/stuntcam@v<VERSION>` resolve; nothing creates a GitHub
    Release or a Marketplace listing.
 4. The maintainer approves the staged package on npmjs.com, which needs their 2FA. Agents never approve.
-5. Then: `gh workflow run e2e.yml --ref main` to run the action against the new package, and merge any docs PRs held
-   for this release.
+5. Then: `gh workflow run e2e.yml --ref main` to run the action against the new package; move every
+   `uses: avinav-b/stuntcam@v…` pin to the new version (`git grep -n 'stuntcam@v'`: the site, `llms.txt`,
+   `context7.json`, the skill, `docs/CI.md`); and merge any docs PRs held for this release.
 
 ## Testing
 
