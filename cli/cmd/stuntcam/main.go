@@ -2,7 +2,7 @@
 
 // Command stuntcam gives the iOS Simulator a camera for your own app's camera code.
 //
-// Files (cli/README.md, "Command files"):
+// Files (cli/DEVELOPMENT.md, "Command files"):
 //   - main.go: the command table, usage, main (dispatch, exit statuses) and flag parsing
 //   - up.go, down.go, swap.go, env.go, chain.go, verify.go: arming a simulator, changing or ending it, the canary
 //   - exec.go, hook.go, xcodebuild.go: exec, its runner hook, and reading the command's xcodebuild arguments

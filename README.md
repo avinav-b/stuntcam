@@ -1,63 +1,113 @@
-<h1><img src="docs/banner.png" alt="stuntcam" width="100%"></h1>
+<p align="center">
+  <a href="https://stuntcam.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+      <img src="docs/logo-light.svg" alt="stuntcam" width="340">
+    </picture>
+  </a>
+</p>
 
-A camera for the iOS Simulator. Your app's camera code runs unmodified, through Apple's own AVFoundation.
+<p align="center">
+  <b>A working camera for the iOS Simulator.</b><br>
+  Your app’s camera code runs unchanged: preview, photos, video and QR scanning.
+</p>
 
-<p align="center"><img src="docs/demo.webp" width="420" alt="A terminal runs npx stuntcam source video:cat.mov, image:cafe.jpg and qr:stuntcam.dev, and the iOS Simulator next to it switches its camera to each"></p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/stuntcam"><img src="https://img.shields.io/npm/v/stuntcam?color=1f4bff&label=npm" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1f4bff" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/avinav-b/stuntcam/actions/workflows/checks.yml"><img src="https://github.com/avinav-b/stuntcam/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+</p>
+
+<p align="center">
+  <a href="https://stuntcam.dev">Website</a> ·
+  <a href="https://stuntcam.dev/docs/">Docs</a> ·
+  <a href="https://stuntcam.dev/docs/ci/">Tests and CI</a> ·
+  <a href="https://stuntcam.dev/docs/agents/">AI agents</a> ·
+  <a href="https://stuntcam.dev/docs/troubleshooting/">Troubleshooting</a>
+</p>
+
+<p align="center">
+  <img src="docs/demo.webp" width="360" alt="A terminal runs npx stuntcam source video:cat.mov, image:cafe.jpg and qr:stuntcam.dev, and the iOS Simulator next to it switches its camera to each">
+</p>
+
+## Quick start
+
+With a simulator booted, turn its camera on:
 
 ```sh
 npx stuntcam up
 ```
 
-It arms the simulator and returns. Then run your app as usual. `npx stuntcam down` turns it off.
+Then run your app the way you always do. `npx stuntcam down` turns it off again.
 
-Needs an Apple silicon Mac and Xcode 27. Works with AVFoundation, VisionCamera 5, expo-camera 58 and Flutter
-`camera` / `mobile_scanner`, on iOS 17.5 to 27.2. No code changes.
+| Your app | Run it with |
+|---|---|
+| React Native or Expo | `npx expo run:ios` or `npx react-native run-ios` |
+| Flutter | `flutter run` |
+| Xcode | `npx stuntcam up --reboot` first, then ⌘R |
+| UI tests | `npx stuntcam exec -- xcodebuild test …` |
 
-## What you get
+Needs an Apple silicon Mac, Xcode 27 and an iOS 17.5 to 27.2 simulator runtime. Works with native (Swift, Objective-C), React Native, Expo and Flutter apps, whatever camera library they use. Nothing changes in your app, and builds for a real iPhone never include stuntcam.
+
+The first `up` on each iOS runtime takes about a minute while it runs a self-test.
+
+## What your app gets
 
 - **Live preview** from the back wide, ultra-wide, telephoto and front cameras
 - **Photos** in JPEG and HEIC, with EXIF
-- **Video recording with audio**, 1080p and 4K (the audio is a generated tone)
-- **QR and EAN-13 scanning** through AVFoundation and Vision
-- **Your Mac's webcam** as the camera, live
-- **Your own image or video** as the camera, or the built-in test scene
-- **QR codes from text**, generated for you
-- **Live switching**: change the picture while your app runs, no relaunch
-- **UI tests and CI**: a GitHub Action, and a new picture from inside a UI test
+- **Video with audio**, in 1080p and 4K
+- **QR and EAN-13 scanning**, with the exact text of the code
+- **Any picture you choose:** an image or video file, a QR code of any text, or your Mac’s webcam
+- **Live switching:** change the picture while your app runs, with no relaunch
+- **UI tests and CI:** a GitHub Action, and a new picture from inside a UI test
+- **Many simulators at once**, each with its own picture, so several agents or test runs can work side by side
 
-## Usage
+## Change the picture
 
-| To | Run |
-|---|---|
-| Xcode | `npx stuntcam up`, then ⌘R |
-| React Native / Expo | `npx stuntcam up`, then `npx expo run:ios` |
-| Flutter | `npx stuntcam up`, then `flutter run` |
-| UI tests | `npx stuntcam exec -- xcodebuild test …` |
-| CI, Detox, Maestro, switching mid-test | [docs/CI.md](docs/CI.md) |
-| Your own picture | `npx stuntcam source image:/path/photo.png` (or `video:`) |
-| A QR code | `npx stuntcam source qr:'https://example.com/pay?id=42'` |
-| Your Mac's camera | `npx stuntcam source webcam` |
-| Camera not showing? | `npx stuntcam doctor` |
+```sh
+npx stuntcam source image:$HOME/Desktop/receipt.jpg
+npx stuntcam source video:$HOME/Movies/checkout.mov
+npx stuntcam source qr:'https://example.com/pay?id=42'
+npx stuntcam source webcam
+```
 
-All commands: [cli/README.md](cli/README.md). Problems: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-Upgrading from 1.1.0: [docs/UPGRADING.md](docs/UPGRADING.md).
+Running apps switch within a second. More in [Picture sources](https://stuntcam.dev/docs/picture-sources/).
 
-## AI agents
+## Tests and CI
 
-Coding agents can run stuntcam on their own. The stuntcam skill tells them how: allow the camera up front, script
-what it sees with `source qr:` or `image:`, and check `status --json` and `trace`.
+On GitHub Actions, the stuntcam action turns on the camera in the booted simulator, or creates one:
+
+```yaml
+- uses: avinav-b/stuntcam@v1.3.2
+  id: stuntcam
+- run: >
+    stuntcam exec -- xcodebuild test -scheme MyAppUITests
+    -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
+```
+
+XCUITest, Detox and Maestro, and switching the picture mid-test: [Tests and CI](https://stuntcam.dev/docs/ci/).
+
+## AI coding agents
+
+The stuntcam skill teaches coding agents to turn the camera on, script what it sees and check that the app used it.
 
 | Agent | Install |
 |---|---|
 | Claude Code | `/plugin install stuntcam --marketplace avinav-b/stuntcam` |
 | Codex, Cursor and others | `npx skills add avinav-b/stuntcam` |
-| By hand | Copy [SKILL.md](packaging/agent-skill/skills/stuntcam/SKILL.md) to your agent's skills folder as `stuntcam/SKILL.md` |
+
+## No camera?
+
+```sh
+npx stuntcam doctor
+```
+
+It checks your setup and every booted simulator, and names what’s wrong. The common fixes are in [Troubleshooting](https://stuntcam.dev/docs/troubleshooting/).
 
 ## Limits
 
-- 4K60 records at about 16–32 fps
-- No 720p format; zoom isn't shown; flash never fires
+4K at 60 fps records at about 16 to 32 fps. Zoom doesn’t change the picture, flash never fires, and there is no 720p, Live Photo or depth data. VisionCamera 4 leaves its camera code out of simulator builds, so use VisionCamera 5. Flutter’s `camera` plugin shows the picture 90° off in landscape. The full list: [What’s tested](https://stuntcam.dev/docs/support/).
 
 ## License
 
-Apache-2.0
+[Apache-2.0](LICENSE). stuntcam is not affiliated with Apple.

@@ -1,0 +1,71 @@
+---
+// A docs page: the section list on the left, the page in the middle, "On this page" on the right.
+import Base from './Base.astro';
+import Footer from '../components/Footer.astro';
+import { DOCS, docHref, blob } from '../lib/site';
+
+interface Props {
+  page: { id: string; data: { title: string; description: string; lead?: string } };
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { page, headings } = Astro.props;
+const flat = DOCS.flatMap((g) => g.pages);
+const at = flat.findIndex((p) => p.slug === page.id);
+const prev = at > 0 ? flat[at - 1] : undefined;
+const next = at >= 0 && at < flat.length - 1 ? flat[at + 1] : undefined;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const group = DOCS.find((g) => g.pages.some((p) => p.slug === page.id))?.group;
+---
+<Base title={`${page.data.title} · stuntcam docs`} description={page.data.description}>
+  <main id="top" class="docs">
+    <div class="wrap docs__grid">
+      <nav class="docs__side" aria-label="Docs">
+        <details class="docs__menu" data-docs-menu>
+          <summary><span class="t-label">Docs</span><span class="docs__menu-current">{flat[at]?.label}</span></summary>
+          {DOCS.map((g) => (
+            <div class="docs__group">
+              <p class="t-label">{g.group}</p>
+              <ul>
+                {g.pages.map((p) => (
+                  <li><a href={docHref(p.slug)} aria-current={p.slug === page.id ? 'page' : undefined}>{p.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      </nav>
+
+      <article class="docs__body">
+        <p class="docs__crumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span>{group}</p>
+        <h1>{page.data.title}</h1>
+        {page.data.lead && <p class="docs__lead">{page.data.lead}</p>}
+        {toc.length > 1 && (
+          <details class="docs__toc-inline">
+            <summary>On this page</summary>
+            <ul>
+              {toc.map((h) => <li class={h.depth === 3 ? 'is-sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ul>
+          </details>
+        )}
+        <div class="prose">
+          <slot />
+        </div>
+        <div class="docs__pager">
+          {prev ? <a class="docs__pg" href={docHref(prev.slug)}><span class="t-label">Previous</span>{prev.label}</a> : <span />}
+          {next && <a class="docs__pg docs__pg--next" href={docHref(next.slug)}><span class="t-label">Next</span>{next.label}</a>}
+        </div>
+        <p class="docs__edit"><a class="link" href={blob(`site/src/content/docs/${page.id}.md`)}>Edit this page on GitHub</a></p>
+      </article>
+
+      {toc.length > 1 && (
+        <nav class="docs__toc" aria-label="On this page" data-toc>
+          <p class="t-label">On this page</p>
+          <ul>
+            {toc.map((h) => <li class={h.depth === 3 ? 'is-sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </main>
+  <Footer />
+</Base>

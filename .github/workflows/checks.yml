@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # checks: on every push and pull request, fail on anything that shouldn't be public (tools/privacy-check.sh), a source
 # file without its SPDX line (tools/spdx-check.sh), an agent-skill plugin version that isn't VERSION, a context7.json
-# rule over 255 characters, or a CLI that doesn't build, vet or pass its tests on Linux and as darwin. The engine and
-# simulator tests need a Mac; they run in release.yml and on the maintainer's machine.
+# rule over 255 characters, a CLI that doesn't build, vet or pass its tests on Linux and as darwin, or a website (site/)
+# that doesn't build. The engine and simulator tests need a Mac; they run in release.yml and on the maintainer's machine.
 name: checks
 on:
   push:
@@ -38,3 +38,13 @@ jobs:
           GOOS=darwin go build ./...
           GOOS=darwin go vet ./...
           go test ./...
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Website build
+        working-directory: site
+        run: |
+          npm ci
+          npm run build

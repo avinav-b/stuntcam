@@ -1,0 +1,99 @@
+---
+// Every page: the head, the theme, the fixed nav and the scripts of the design system in public/assets.
+// The home page adds its moments (moments: true) and its own closing footer; the docs pages use Footer.astro.
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  moments?: string[];
+  home?: boolean;
+}
+const { title, description, moments = [], home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const share = new URL('/share.jpg', Astro.site).href;
+---
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="solid" data-motion data-page={home ? 'home' : 'docs'}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={share}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070c22" media="(prefers-color-scheme: dark)">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<meta name="color-scheme" content="light dark">
+<!-- the theme before the first paint, and the page's own ground on <html> straight away, so the browser never
+     paints its default white between pages while the stylesheets load -->
+<script is:inline>(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}const h=document.documentElement;h.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');h.style.colorScheme=h.dataset.theme;h.style.backgroundColor=h.dataset.theme==='dark'?'#070c22':'#ffffff'})()</script>
+<style is:inline>html{background:#fff}html[data-theme="dark"]{background:#070c22;color-scheme:dark}@media (prefers-color-scheme:dark){html:not([data-theme="light"]){background:#070c22}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<!-- the palette: the logo's own colours (start.mjs brand), light and dark -->
+<style is:inline>
+:root {
+  --p-bg: #ffffff; --p-surface: #f2f5fc; --p-ink: #0a1640; --p-muted: #5a6585;
+  --p-accent: #1f4bff; --p-accent-ink: #ffffff; --p-action: #1f4bff; --p-action-ink: #ffffff;
+  --p-inv-bg: #0a1640; --p-inv-surface: #17254d; --p-inv-ink: #ffffff; --p-inv-muted: #a3acc4;
+  --p-inv-accent: #8db8ff; --p-inv-accent-ink: #0a1640; --p-inv-action: #ffffff; --p-inv-action-ink: #0a1640;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+  --logo-ink: #0a1640; --logo-cam: #1f4bff;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --p-bg: #070c22; --p-surface: #0e1636; --p-ink: #e8ecfa; --p-muted: #9aa5c6;
+  --p-accent: #8db8ff; --p-accent-ink: #0a1640; --p-action: #8db8ff; --p-action-ink: #0a1640;
+  --p-inv-bg: #03061a; --p-inv-surface: #0b1230; --p-inv-ink: #ffffff; --p-inv-muted: #9aa5c6;
+  --p-inv-accent: #8db8ff; --p-inv-accent-ink: #0a1640; --p-inv-action: #8db8ff; --p-inv-action-ink: #0a1640;
+  --logo-ink: #ffffff; --logo-cam: #8db8ff;
+  color-scheme: dark;
+}
+</style>
+<link rel="stylesheet" href="/site.css">
+<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script is:inline src="/assets/backgrounds/backgrounds.js"></script>
+{moments.length > 0 && <Fragment>
+<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+{moments.map((id) => <link rel="modulepreload" href={`/assets/moments/${id}/moment.js`}>)}
+</Fragment>}
+<slot name="head" />
+</head>
+<body>
+<slot name="plan" />
+<Header home={home} />
+<slot />
+<!-- dark: the effect grounds (hero frame, feature panels) take the logo's navy instead of the kit's daylight
+     lit ground; system.js keeps a palette an element already carries -->
+<script is:inline>if(document.documentElement.dataset.theme==='dark'){const p=JSON.stringify({bg:'#0e1636',surface:'#17254d',ink:'#e8ecfa',muted:'#9aa5c6',accent:'#1f4bff'});document.querySelectorAll('[data-fx]').forEach(e=>{if(!e.dataset.fxPalette)e.dataset.fxPalette=p})}</script>
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/site.js"></script>
+<slot name="scripts" />
+</body>
+</html>

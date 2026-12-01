@@ -3,7 +3,7 @@
 # `stuntcam up`. Use it by release tag, `uses: avinav-b/stuntcam@v<version>`: that tag's VERSION file is the stuntcam it
 # installs. docs/CI.md shows it in a workflow; .github/workflows/e2e.yml runs it on a fresh runner.
 name: setup-stuntcam
-description: Install stuntcam (a camera for the iOS Simulator) and arm a simulator with it
+description: Install stuntcam (a camera for the iOS Simulator) and turn on the camera in a simulator
 branding:
   icon: camera
   color: purple
@@ -19,11 +19,12 @@ inputs:
     default: "true"
   udid:
     description: >-
-      simulator to arm (`up --udid`). Default: the only booted iOS simulator; with none booted, a "stuntcam-ci" iPhone on
-      the newest iOS runtime (created if needed, left shut down so `up` boots it armed). Several booted: pass one.
+      the simulator to turn the camera on in (`up --udid`). Default: the booted iOS simulator; with none booted, a
+      "stuntcam-ci" iPhone on the newest iOS runtime (created if needed, left shut down so `up` boots it with the camera
+      on). Several booted: pass one.
     default: ""
   mode:
-    description: "`up --mode`: boot (shut-down simulator, Xcode Run and hosted tests get the camera) or launchd (already booted)"
+    description: "`up --mode`: picked from the simulator's state. boot (a shut-down simulator; Xcode Run and tests get the camera) or launchd (an already-booted one)"
     default: ""
   grant:
     description: bundle ids to grant camera + microphone (`up --grant`), separated by spaces
@@ -41,7 +42,7 @@ outputs:
     description: "`stuntcam version` of the installed binary"
     value: ${{ steps.install.outputs.version }}
   udid:
-    description: the simulator `stuntcam up` armed ("" when up is false)
+    description: the simulator `stuntcam up` turned the camera on in ("" when up is false)
     value: ${{ steps.sim.outputs.udid }}
 runs:
   using: composite

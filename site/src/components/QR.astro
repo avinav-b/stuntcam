@@ -1,0 +1,10 @@
+---
+// A real, scannable QR code (made at build time from src/lib/qr-<name>.txt: "size|path").
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+interface Props { name: 'stuntcam' | 'ticket'; class?: string }
+const { name, class: cls } = Astro.props;
+const [n, d] = readFileSync(resolve(process.cwd(), `src/lib/qr-${name}.txt`), 'utf8').split('|');
+const size = Number(n) + 4;
+---
+<svg class={cls} viewBox={`-2 -2 ${size} ${size}`} shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width={size} height={size} fill="#fff"/><path d={d} fill="#0a1640"/></svg>
