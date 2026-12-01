@@ -29,6 +29,26 @@ try {
   if (id) { sessionStorage.removeItem('tab'); setTimeout(() => document.getElementById(id)?.click(), 0); }
 } catch {}
 
+/* ---------------------------------------------------------------- nav menus: swap without a flash */
+// With a menu open, pointing at the other word swaps the menus at once; the open delay is only for the first one.
+const navBar = document.querySelector('header.nav');
+if (navBar && matchMedia('(hover: hover)').matches) {
+  // a menu counts as open 150 ms after its word is hovered (the CSS open delay), and until 200 ms after the pointer
+  // leaves it without reaching the other word
+  let open = false, openTimer, closeTimer;
+  for (const item of navBar.querySelectorAll('.nav__item:has(> .nav__menu)')) {
+    item.addEventListener('pointerenter', () => {
+      clearTimeout(closeTimer);
+      navBar.classList.toggle('nav--swap', open);
+      openTimer = setTimeout(() => { open = true; }, 150);
+    });
+    item.addEventListener('pointerleave', () => {
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(() => { open = false; navBar.classList.remove('nav--swap'); }, 200);
+    });
+  }
+}
+
 /* ---------------------------------------------------------------- Copy buttons */
 const live = document.createElement('p');
 live.className = 'sr-only';

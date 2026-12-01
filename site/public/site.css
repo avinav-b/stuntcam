@@ -25,6 +25,16 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 @media (max-width: 639px) { .nav__logo .logo { gap: 6px; } .nav__logo .logo__mark { width: 22px; height: 22px; } .nav__logo .logo__word { height: 13px; margin-top: 2px; } }
 @media (max-width: 360px) { .nav:not(.is-open) .logo__word { display: none; } }
 
+/* ---------------------------------------------------------------- the nav's hover menus
+   No gap between the words: each item's padding fills it, so the pointer moving from Product to Docs never leaves both
+   and the open menu doesn't close and reopen. Once a menu is open, moving to the other swaps them at once (site.js
+   sets .nav--swap while the pointer stays in the bar) instead of fading out and waiting to open again. */
+@media (min-width: 1024px) {
+  .nav__links { gap: 0; }
+  .nav__item { padding-inline: 2px; }
+  .nav.nav--swap .nav__menu { transition: none; }
+}
+
 /* ---------------------------------------------------------------- the nav's menu cards: a small terminal */
 .nav .menu-card .panel.menu-yaml { background: #0b1433; display: block; overflow: hidden; }
 .menu-yaml pre { margin: 0; padding: 18px 20px; font: 400 13px/1.6 var(--font-mono); color: #dce3f8; white-space: pre; }
