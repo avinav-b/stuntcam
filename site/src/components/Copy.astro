@@ -1,0 +1,6 @@
+---
+// One command on a terminal screen with its own Copy button (site.js copies data-copy).
+interface Props { cmd: string; prompt?: string }
+const { cmd, prompt = '$' } = Astro.props;
+---
+<p class="t-cmd"><span class="t-p" aria-hidden="true">{prompt}</span><code>{cmd}</code><button class="copy" type="button" data-copy={cmd} aria-label={`Copy ${cmd}`}>Copy</button></p>

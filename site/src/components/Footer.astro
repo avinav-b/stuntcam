@@ -1,0 +1,25 @@
+---
+// The directory footer on every page but the home page (whose footer also holds its close).
+import Logo from './Logo.astro';
+import { REPO, NPM, VERSION, blob } from '../lib/site';
+---
+<footer class="footer site-footer">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="/"><Logo /></a>
+          <p class="footer__lede">A camera for the iOS Simulator.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#features">Features</a></li><li><a href="/#how">How it works</a></li><li><a href="/#compare">Compare</a></li><li><a href="/#questions">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Docs</h3><ul><li><a href="/docs/">Quick start</a></li><li><a href="/docs/picture-sources/">Picture sources</a></li><li><a href="/docs/ci/">Tests and CI</a></li><li><a href="/docs/commands/">Commands</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/support/">What’s tested</a></li><li><a href={`${REPO}/issues/new/choose`}>Report a bug</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href={REPO}>GitHub</a></li><li><a href={NPM}>npm</a></li><li><a href={`${REPO}/releases`}>Releases</a></li><li><a href={blob('LICENSE')}>License</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>stuntcam {VERSION} · Apache-2.0 · Not affiliated with Apple</span>
+        <a class="credits" href={blob('THIRD_PARTY_NOTICES.md')}>Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>

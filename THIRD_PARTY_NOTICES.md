@@ -131,8 +131,16 @@ The fixtures' npm packages, CocoaPods and pub packages (react-native-vision-came
 them, each under its own licence. stuntcam's engine, loader, stub and CLI link only Apple's system frameworks and the Go
 standard library (`cli/go.mod` has no `require`).
 
-## Landing page media
+## Website (site/)
 
-`site/cat.mp4` and `site/cat.jpg` are from "Moomin1.webm" by User:Tet on Wikimedia Commons, and `site/cafe.jpg` from
-"Breakfast at JO.CO, Handcross 2026-07-31" on Wikimedia Commons, with a stuntcam.dev QR card added. Both are CC0
-(public domain dedication); credit is given as a courtesy.
+`site/public/media/cat.mp4` and `site/public/media/cat.jpg` are from "Moomin1.webm" by User:Tet on Wikimedia Commons,
+and `site/public/media/cafe.jpg` from "Breakfast at JO.CO, Handcross 2026-07-31" on Wikimedia Commons, with a
+stuntcam.dev QR card added. The `thumb-*.jpg` files beside them are crops of the same two pictures. Both are CC0 (public
+domain dedication); credit is given as a courtesy.
+
+The tool marks in `site/public/assets/icons/` (Apple, Swift, React, Expo, Flutter, Xcode, GitHub Actions) are from
+[gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0-1.0); `icons-credits.json` there lists each file and its
+source. The marks are trademarks of their owners and are shown to say which tools stuntcam works with.
+
+The page fonts (Funnel Display, Funnel Sans, DM Mono) load from Google Fonts under the SIL Open Font License 1.1; they are
+not in the repository.

@@ -24,7 +24,7 @@ import (
 	"github.com/avinav-b/stuntcam/cli/internal/xcode"
 )
 
-// cmdExec runs a command with the boot environment exported (cli/README.md, exec): it prepares a run directory,
+// cmdExec runs a command with the boot environment exported (cli/DEVELOPMENT.md, exec): it prepares a run directory,
 // boots shut-down -destination simulators armed, sets up the runner hook for `xcodebuild test` on launchd-armed and
 // unarmed ones, runs the command and reports which apps used the camera. Its exit status is the command's.
 func cmdExec(args []string) error {
@@ -335,7 +335,7 @@ func (r *execRun) hookDestination(candidate hookCandidate) {
 
 		hookVars = []string{"DYLD_INSERT_LIBRARIES=" + stub}
 	} else {
-		// stays env-armed afterwards, as after `stuntcam env` (cli/README.md, exec)
+		// stays env-armed afterwards, as after `stuntcam env` (cli/DEVELOPMENT.md, exec)
 		if err := envArm(device, r.set, "exec"); err != nil {
 			fmt.Fprintf(os.Stderr, "stuntcam: %v; no runner hook there: its test launches get no camera\n", err)
 			return

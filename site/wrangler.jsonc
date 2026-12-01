@@ -1,0 +1,11 @@
+// stuntcam.dev on Cloudflare: a Worker that only serves the built site (dist/) as static files, with no code of its
+// own. .github/workflows/site.yml runs `wrangler deploy` here on every push to main that changes the site.
+{
+  "name": "tight-sea-d6e7",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

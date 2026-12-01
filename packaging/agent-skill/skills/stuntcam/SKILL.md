@@ -6,8 +6,9 @@ description: Use when an iOS app's camera must work in the iOS Simulator (previe
 # stuntcam
 
 Gives the iOS Simulator a camera. App code is unchanged; never mock the camera.
-Supports AVFoundation, VisionCamera 5 (not 4), expo-camera, Flutter `camera` and
-`mobile_scanner`. Needs Apple silicon, Xcode 27, iOS 17.5–27.2 runtime, Node.js.
+Works with native, React Native, Expo and Flutter apps, whatever camera library
+they use (except VisionCamera 4: use 5). Needs Apple silicon, Xcode 27, an iOS
+17.5–27.2 runtime and Node.js.
 
 ## Start
 
@@ -35,7 +36,7 @@ Add `--udid` if several simulators are booted.
 
 ## Verify
 
-- `npx stuntcam trace <bundle id> [--json]`: last 64 camera ops
+- `npx stuntcam trace <bundle id> [--json]`: the app's recent camera calls
 - `xcrun simctl io <UDID> screenshot shot.png`
 
 ## UI tests
@@ -51,7 +52,7 @@ New picture mid-test (XCUITest): copy
 [Stuntcam.swift](https://github.com/avinav-b/stuntcam/blob/main/packaging/xcuitest/Stuntcam.swift)
 into the UI-test target, then `try Stuntcam.source("qr:<text>")` (or `scene`,
 `image:<absolute path>`, `video:<absolute path>`) inside the test. Running apps
-switch within ~250 ms. Files must be readable by the simulator: put them in the
+switch within a second. Files must be readable by the simulator: put them in the
 test bundle, not `~/Documents`.
 
 ## GitHub Actions
@@ -68,11 +69,10 @@ steps:
       -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
 ```
 
-Creates, boots and arms a simulator; `stuntcam` is then on `PATH` (call it
+Turns on the camera in the booted simulator, or creates and boots one; `stuntcam` is then on `PATH` (call it
 without `npx`). Useful inputs: `grant`, `mode`, `udid`, `args` (all inputs:
 https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md). On a slow runner
-boot mode may fall back to launchd mode; `exec` UI tests get the camera either
-way.
+it may end up in launchd mode; UI tests through `exec` still get the camera.
 
 ## Tools that inject libraries (Detox)
 
@@ -83,7 +83,7 @@ from a test with `execFileSync('npx', ['stuntcam', 'source', '--udid', UDID, spe
 
 ## Maestro
 
-Arm with `npx stuntcam up` (either mode). Flows can't run shell commands: run
+`npx stuntcam up` (either mode). Flows can't run shell commands: run
 `npx stuntcam source …` between `maestro test` runs.
 
 ## No camera
@@ -97,6 +97,7 @@ Arm with `npx stuntcam up` (either mode). Flows can't run shell commands: run
 ## Limits
 
 4K60 records at 16–32 fps. Zoom doesn't change the picture. No 720p, Live Photo,
-depth, focus lock or flash. Expo Go untested.
+depth, focus lock or flash. Flutter `camera` plugin: picture 90° off in landscape.
+Expo Go untested.
 
 Off: `npx stuntcam down` (no reboot). All flags: https://github.com/avinav-b/stuntcam/blob/main/cli/README.md

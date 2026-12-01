@@ -1,7 +1,8 @@
-# CI and end-to-end tests
+# Tests and CI
 
-stuntcam needs an Apple-silicon Mac with Xcode 27, so in CI that means a macOS runner. Arm a simulator once, then run
-your tests as usual. To test what your app does with different codes or pictures, switch the camera between steps.
+The same page on the website: [stuntcam.dev/docs/ci](https://stuntcam.dev/docs/ci/).
+
+In CI, stuntcam needs a macOS runner with Apple silicon and Xcode 27. Turn the camera on once, then run your tests as usual, switching the picture between steps.
 
 ## GitHub Actions
 
@@ -18,36 +19,28 @@ jobs:
           -destination "platform=iOS Simulator,id=${{ steps.stuntcam.outputs.udid }}"
 ```
 
-The action installs the stuntcam of the tag you pin and puts `stuntcam` on `PATH`. It creates a `stuntcam-ci` iPhone on
-the newest iOS runtime, boots it once (a new simulator's first boot takes a minute or more on a hosted runner), and arms
-it in boot mode. On a slow runner the armed boot can fall back to launchd mode; UI tests through `stuntcam exec` get the
-camera either way. When the release ships no self-test verdict for the runner's runtime, the action caches the one it
-measures, so later runs skip the self-test. Use a release tag: the action is in releases after 1.2.0.
+The action installs stuntcam and turns on the camera in the booted simulator, or, if none is booted, in a new iPhone simulator on the newest iOS runtime. Pin a release tag, 1.3.0 or later. The first run on a runner can take a few minutes while the simulator boots for the first time.
 
-If you pass `udid` for a simulator you just created, boot it once yourself first (`xcrun simctl bootstatus <udid> -b`,
-then `xcrun simctl shutdown <udid>`): `stuntcam up` gives up on a boot that isn't finished in five minutes (two before 1.3.1).
+If you pass your own `udid` for a simulator you just created, boot it once first (`xcrun simctl bootstatus <udid> -b`, then `xcrun simctl shutdown <udid>`), so its first boot doesn't time out.
 
 | Input | Default | Does |
 |---|---|---|
 | `version` | the tag's | stuntcam version from npm |
-| `tarball` | | a local `stuntcam-<version>.tgz` to install instead |
 | `up` | `true` | `false` only installs |
-| `udid` | the only booted iOS simulator, else `stuntcam-ci` | the simulator to arm |
-| `mode` | `boot` for a shut-down simulator | `launchd` for one that is already booted |
+| `udid` | the booted iOS simulator, else `stuntcam-ci` (created if needed) | the simulator to turn the camera on in |
+| `mode` | picked from the simulator’s state | `boot` (a shut-down simulator; Xcode Run and tests get the camera) or `launchd` (an already-booted one) |
 | `grant` | | bundle ids to allow the camera and microphone, separated by spaces |
 | `args` | | more `stuntcam up` arguments, e.g. `--source "qr:hello"` |
 
-Outputs: `udid`, `path` (the binary) and `version`.
-
-[`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml) runs this action on a fresh runner, with the UI test below.
+Outputs: `udid`, `path` (the `stuntcam` binary) and `version`.
 
 ## Switch the picture mid-test
 
-Running apps pick up a new picture within about 250 ms, with no relaunch.
+Running apps pick up a new picture within a second, with no relaunch.
 
 ### XCUITest
 
-Copy [`packaging/xcuitest/Stuntcam.swift`](../packaging/xcuitest/Stuntcam.swift) into your UI-test target:
+Copy [`Stuntcam.swift`](https://github.com/avinav-b/stuntcam/blob/main/packaging/xcuitest/Stuntcam.swift) into your UI-test target:
 
 ```swift
 func testExpiredTicket() throws {
@@ -61,23 +54,18 @@ func testExpiredTicket() throws {
 }
 ```
 
-`Stuntcam.source` takes `scene`, `qr:TEXT`, or `image:` / `video:` with an absolute path. Unlike `stuntcam source`, it
-doesn't copy the file, so the simulator must be able to read it where it is: a file in your test bundle works, a file in
-`~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive doesn't (`Stuntcam.source` throws).
+`Stuntcam.source` takes `scene`, `qr:TEXT`, or `image:` / `video:` with an absolute path. Keep the file in your test bundle: files in `~/Documents`, `~/Desktop`, `~/Downloads` or iCloud Drive can't be read from a test.
 
 ```swift
 let photo = Bundle(for: Self.self).path(forResource: "receipt", ofType: "jpg")!
 try Stuntcam.source("image:" + photo)
 ```
 
-`Stuntcam.orient("landscapeLeft")` rotates the virtual device. Run the tests through `stuntcam exec`, in boot or launchd
-mode. Without an armed simulator, `Stuntcam.source` throws an error that says so.
-[`fixtures/e2e`](../fixtures/e2e/README.md) is a complete example.
+`Stuntcam.orient("landscapeLeft")` rotates the device. Run the tests through `stuntcam exec`. An example UI-test project: [`fixtures/e2e`](https://github.com/avinav-b/stuntcam/tree/main/fixtures/e2e).
 
 ### Detox
 
-Detox sets its own libraries on every launch, so use launchd mode and give Detox stuntcam's variables. Detox then loads
-stuntcam ahead of its own library:
+For Detox, turn the camera on in launchd mode and pass stuntcam's settings to Detox. Launchd mode needs a simulator that was booted normally: if it was booted with the camera on (boot mode), shut it down first.
 
 ```sh
 export SIM=<udid>
@@ -86,7 +74,7 @@ eval "$(npx stuntcam env --udid "$SIM")"
 npx detox test
 ```
 
-Point Detox at that simulator, or it may boot another one, unarmed: in `.detoxrc.js`, give the device
+Point Detox at that simulator, or it may boot another one without the camera: in `.detoxrc.js`, give the device
 `device: { id: process.env.SIM }`. Detox tests run in Node on the Mac, so a test can switch the picture itself:
 
 ```js
@@ -101,8 +89,7 @@ it('rejects an expired ticket', async () => {
 
 ### Maestro
 
-Maestro (2.13) launches apps with `simctl launch`, which works in boot and launchd mode. A flow can't run commands on the Mac,
-so set the picture between flows:
+Maestro works in either mode. A flow can't run commands on the Mac, so set the picture between flows:
 
 ```sh
 npx stuntcam up --udid "$SIM"

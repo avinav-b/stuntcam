@@ -1,0 +1,488 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import QR from '../components/QR.astro';
+import Copy from '../components/Copy.astro';
+import { REPO, NPM, VERSION, blob } from '../lib/site';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ean = readFileSync(resolve(process.cwd(), 'src/lib/ean.txt'), 'utf8');
+
+const fanin = JSON.stringify({
+  layout: 'fanin',
+  alt: 'Native, React Native, Expo and Flutter apps, whatever camera library they use, all call Apple’s AVFoundation, and stuntcam supplies its camera.',
+  sources: [
+    { label: 'Native apps', icon: 'swift', sub: 'Swift, Objective-C' },
+    { label: 'React Native', icon: 'react' },
+    { label: 'Expo', icon: 'expo' },
+    { label: 'Flutter', icon: 'flutter' },
+    { label: 'Any camera library', icon: 'ui:plus', sub: 'on AVFoundation' },
+  ],
+  target: { label: 'AVFoundation', icon: 'apple' },
+  then: { label: 'stuntcam', icon: 'ui:camera' },
+});
+
+// the comparison: from each tool's own documentation, read 15 Nov 2026
+const tools = ['stuntcam', 'SimCam', 'serve-sim', 'baguette', 'Meta idb', 'RocketSim'];
+type Cell = [mark: 'y' | 'n' | 'p' | 'q', note?: string];
+const rows: { label: string; cells: Cell[] }[] = [
+  { label: 'Apple’s real AVFoundation objects', cells: [['y'], ['n'], ['n'], ['n'], ['n'], ['n']] },
+  { label: 'Free', cells: [['y'], ['n', '$19'], ['y'], ['y'], ['y'], ['n', '$9.99 a month']] },
+  { label: 'Your image or video file', cells: [['y'], ['y'], ['y'], ['y'], ['p', 'Video only'], ['n']] },
+  { label: 'Your Mac’s webcam', cells: [['y'], ['y'], ['y'], ['y'], ['n'], ['y']] },
+  { label: 'Audio in recorded video', cells: [['y'], ['q', 'Not documented'], ['n'], ['n'], ['n'], ['n']] },
+  { label: 'QR and barcode scanning', cells: [['y'], ['y'], ['n'], ['n'], ['n'], ['y']] },
+];
+const word = { y: 'Yes', n: 'No', p: 'Partly', q: 'Unknown' } as const;
+
+// structured data for search engines (schema.org SoftwareApplication)
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'stuntcam',
+  alternateName: 'stuntcam iOS Simulator camera',
+  description: 'A working camera for the iOS Simulator. Your app’s camera code runs unchanged through Apple’s own AVFoundation, so camera features can be tested without an iPhone. Works with native, React Native, Expo and Flutter apps. Install: npx stuntcam up',
+  url: 'https://stuntcam.dev/',
+  applicationCategory: 'DeveloperApplication',
+  applicationSubCategory: 'iOS Simulator camera',
+  operatingSystem: 'macOS (Apple silicon)',
+  softwareRequirements: 'Xcode 27; iOS Simulator runtime 17.5 to 27.2',
+  softwareVersion: VERSION,
+  installUrl: NPM,
+  downloadUrl: NPM,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  sameAs: [REPO, NPM],
+  featureList: [
+    'Live camera preview in the iOS Simulator, front and back cameras',
+    'Photos (JPEG and HEIC, with EXIF)',
+    'Video with audio (1080p and 4K)',
+    'QR code and EAN-13 barcode scanning',
+    'Your own image or video, a generated QR code, your Mac’s webcam, or a built-in test scene, switched live',
+    'Several simulators at once, each with its own picture',
+    'UI tests and CI: stuntcam exec, a GitHub Action, and switching the picture from inside a UI test',
+    'No app code, dependency or project changes',
+  ],
+  keywords: 'iOS Simulator camera, camera in iOS Simulator, test camera code, React Native camera testing, Expo camera simulator, Flutter camera simulator, QR scanning simulator, XCUITest camera',
+});
+
+const title = 'stuntcam: a working camera for the iOS Simulator';
+const description = 'Test camera features without an iPhone. Free, open-source CLI that gives the iOS Simulator a camera for native, React Native, Expo and Flutter apps.';
+---
+<Base title={title} description={description} home>
+<Fragment slot="plan"><!-- type: software (a developer tool: a CLI that gives the iOS Simulator a camera)
+     deal: hero split, nav nav-mega, close close-type, footer footer-columns, rhythm surface-pairs, buttons solid,
+     mark: the client's own logo (dealt ring, replaced); radius sharp (developer tool)
+     palette: the logo's own colours through start.mjs brand (navy ink, #1F4BFF, white and a pale-blue surface):
+       the dealt first palette (graphite and orange) clashed with the blue logo, and the brief asks for blue
+     type: funnel (Funnel Display, Funnel Sans, DM Mono), the first pairing dealt
+     effect: grain-gradient behind the feature cards' UI; the hero has none (the owner asked for the phone and
+             terminal straight on the page, next to the words)
+     moments: none; the owner asked to drop both (the #how curtain re-entered half-way when scrolling back up,
+              and the figures row under the comparison read as irrelevant)
+     screens: hero 1, features 2, how 1, start 1, compare 1, questions 1, close 1 -->
+</Fragment>
+
+<main id="top">
+  <!-- HERO (split): the words on span-5; the product working on span-6 start-7: a terminal switches the
+       Simulator's camera picture, on the grain-gradient ground -->
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>New in 1.3: a GitHub Action for CI</p>
+        <h1 id="hero-h">A working camera for the iOS Simulator</h1>
+        <p class="hero__lead">stuntcam supplies the camera under Apple’s own AVFoundation, so your app’s camera code runs unchanged in the Simulator: preview, photos, video and QR scanning.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/docs/">Read the quick start<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href={REPO}>See the source on GitHub</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>Install</dt><dd class="hero-install"><code>npx stuntcam up</code><button class="copy copy--page" type="button" data-copy="npx stuntcam up" aria-label="Copy npx stuntcam up">Copy</button></dd></div>
+          <div><dt>Needs</dt><dd>Apple silicon<br>and Xcode 27</dd></div>
+          <div><dt>Runtimes</dt><dd>iOS 17.5 to 27.2</dd></div>
+        </dl>
+      </div>
+      <div class="hero__media demo span-6 start-7" data-demo>
+        <p class="sr-only">A terminal runs npx stuntcam up, then source video, image and qr, and the iPhone Simulator beside it shows each picture in its camera preview.</p>
+        <div class="demo__phone" aria-hidden="true">
+          <span class="sim__btn sim__btn--action"></span><span class="sim__btn sim__btn--up"></span><span class="sim__btn sim__btn--down"></span><span class="sim__btn sim__btn--side"></span><span class="sim__btn sim__btn--control"></span>
+          <div class="sim">
+            <div class="sim__screen">
+              <div class="sim__view">
+                <div class="sim__shot sim__shot--off"><span>No camera</span></div>
+                <video class="sim__shot sim__shot--video" src="/media/cat.mp4" poster="/media/cat.jpg" muted loop playsinline preload="none"></video>
+                <img class="sim__shot sim__shot--image" src="/media/cafe.jpg" alt="" width="540" height="960" loading="eager">
+                <div class="sim__shot sim__shot--qr"><QR name="stuntcam" class="sim__qr" /><span class="sim__found">QR code · stuntcam.dev</span></div>
+              </div>
+              <div class="sim__top">
+                <span class="sim__time">9:41</span>
+                <span class="sim__icons">
+                  <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                  <svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z"/><path d="M3.4 6.9a6.5 6.5 0 0 1 9.2 0l-1.2 1.2a4.8 4.8 0 0 0-6.8 0z"/><path d="M1.2 4.7a9.6 9.6 0 0 1 13.6 0l-1.2 1.2a7.9 7.9 0 0 0-11.2 0z"/></svg>
+                  <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" fill-opacity=".45"/></svg>
+                </span>
+              </div>
+              <span class="sim__island"></span>
+              <div class="sim__controls">
+                <span class="sim__thumb"></span>
+                <span class="sim__shutter"><i></i></span>
+                <span class="sim__flip"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14.3-4.6L20 7M20 4v3h-3M20 14a8 8 0 0 1-14.3 4.6L4 17M4 20v-3h3"/></svg></span>
+              </div>
+              <span class="sim__home"></span>
+            </div>
+          </div>
+        </div>
+        <div class="demo__term term">
+          <div class="term__head"><span aria-hidden="true">Terminal</span><span class="term__head-end"><span aria-hidden="true">~/MyApp</span><button class="demo__pause" type="button" aria-label="Pause the demo" aria-pressed="false" data-demo-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5.5 3.5v9M10.5 3.5v9"/><path class="i-play" d="M5 3.2v9.6L12.5 8z"/></svg></button></span></div>
+          <div class="term__body" aria-hidden="true" data-demo-log></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- FEATURES (features-2x2, two screens): open cards on the page ground, one --p-h; the first card's
+       diagram is the group's loop, the others hold still -->
+  <section class="section" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What your app gets. <span class="muted">Back wide, ultra-wide, telephoto and front.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Runs the camera code you ship</h3>
+            <p>Native, React Native, Expo and Flutter apps all reach Apple’s AVFoundation, whatever camera library they use, so the code you ship runs unchanged.</p>
+            <div class="panel"><div class="dg" data-diagram={fanin}></div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Takes photos and video of any source</h3>
+            <p>JPEG or HEIC photos and 1080p or 4K video with audio, of a file, your Mac’s live webcam or a generated QR code.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="23" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:40px;--ay-sm:24px">
+                <div class="ui ui-panel cap">
+                  <div class="cap__head"><span class="cap__title">Captures</span><span class="cap__meta">iPhone 17 · iOS 27.0</span></div>
+                  <div class="cap__row">
+                    <img class="cap__thumb" src="/media/thumb-1.jpg" alt="" width="44" height="58" loading="lazy">
+                    <div class="cap__text"><b>IMG_0042.HEIC</b><span>Photo · image:cafe.jpg</span></div>
+                    <span class="cap__chip">File</span>
+                  </div>
+                  <div class="cap__row">
+                    <span class="cap__thumb cap__thumb--cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2l1.5-2h8l1.5 2h2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></span>
+                    <div class="cap__text"><b>clip.mov</b><span>4K video with audio · webcam</span></div>
+                    <span class="cap__chip">Webcam</span>
+                  </div>
+                  <div class="cap__row">
+                    <span class="cap__thumb cap__thumb--qr" aria-hidden="true"><QR name="ticket" /></span>
+                    <div class="cap__text"><b>IMG_0043.HEIC</b><span>Photo · qr:TICKET-42</span></div>
+                    <span class="cap__chip">QR code</span>
+                  </div>
+                  <div class="cap__row">
+                    <img class="cap__thumb" src="/media/thumb-2.jpg" alt="" width="44" height="58" loading="lazy">
+                    <div class="cap__text"><b>walk.mov</b><span>1080p video with audio · video:cat.mov</span></div>
+                    <span class="cap__chip">File</span>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Scans QR codes and EAN-13 barcodes</h3>
+          <p>Your app’s scanner reads the code in the picture and gets its exact text.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="37" data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:24px">
+              <div class="ui ui-panel scan">
+                <div class="scan__head"><span>metadataOutput(_:didOutput:from:)</span><span class="cap__chip">2 codes</span></div>
+                <div class="scan__item">
+                  <QR name="ticket" class="scan__qr" />
+                  <div class="scan__out">
+                    <span class="scan__row"><span>type</span><b>.qr</b></span>
+                    <span class="scan__row scan__row--hit"><span>stringValue</span><b>TICKET-42-EXPIRED</b></span>
+                  </div>
+                </div>
+                <div class="scan__item">
+                  <svg class="scan__ean" viewBox="-6 -4 107 64" aria-hidden="true"><rect x="-6" y="-4" width="107" height="64" fill="#fff"/><path d={ean} fill="#0a1640"/></svg>
+                  <div class="scan__out">
+                    <span class="scan__row"><span>type</span><b>.ean13</b></span>
+                    <span class="scan__row"><span>stringValue</span><b>4006381333931</b></span>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Switches the picture while the app runs</h3>
+          <p>A file of yours, a QR code of any text, or your Mac’s webcam. Running apps switch within a second.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="41" data-fx-params='{"drift":0}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:460px;--ax:max(24px, 50% - 230px);--ay:40px;--ay-sm:24px">
+              <div class="term term--card">
+                <div class="term__head"><span>Terminal</span><span>~/MyApp</span></div>
+                <div class="term__body">
+                  <p><span class="t-p">$</span>npx stuntcam source image:receipt.jpg</p>
+                  <p><span class="t-p">$</span>npx stuntcam source video:checkout.mov</p>
+                  <p><span class="t-p">$</span>npx stuntcam source qr:'TICKET-43-VALID'</p>
+                  <p><span class="t-p">$</span>npx stuntcam source webcam</p>
+                  <p><span class="t-p">$</span>npx stuntcam orient landscapeLeft</p>
+                  <p><span class="t-p">$</span>npx stuntcam source scene</p>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-12 card--wide">
+          <h3>Gives every simulator its own picture</h3>
+          <p>Each booted simulator keeps its own source, so several agents or test runs can each drive a different camera on one Mac.</p>
+          <div class="panel" data-fx="grain-gradient" data-fx-seed="53" data-fx-params='{"drift":0}'>
+            <div class="minis" role="img" aria-label="Four simulators on one Mac, each run by a different agent with its own picture: iPhone 17 shows image:receipt.jpg, iPhone 17 Pro shows video:checkout.mov, iPhone 16e shows qr:TICKET-42, iPhone 16 shows webcam:synthetic">
+                <div class="mini">
+                  <div class="mini__phone"><img src="/media/cafe.jpg" alt="" width="540" height="960" loading="lazy"></div>
+                  <p class="mini__name">iPhone 17</p>
+                  <p class="mini__src"><code>image:receipt.jpg</code></p>
+                  <p class="mini__agent">Agent 1</p>
+                </div>
+                <div class="mini">
+                  <div class="mini__phone"><img src="/media/cat.jpg" alt="" width="540" height="960" loading="lazy"></div>
+                  <p class="mini__name">iPhone 17 Pro</p>
+                  <p class="mini__src"><code>video:checkout.mov</code></p>
+                  <p class="mini__agent">Agent 2</p>
+                </div>
+                <div class="mini">
+                  <div class="mini__phone"><span class="mini__qr"><QR name="ticket" /></span></div>
+                  <p class="mini__name">iPhone 16e</p>
+                  <p class="mini__src"><code>qr:TICKET-42</code></p>
+                  <p class="mini__agent">Agent 3</p>
+                </div>
+                <div class="mini">
+                  <div class="mini__phone"><span class="mini__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+                  <p class="mini__name">iPhone 16</p>
+                  <p class="mini__src"><code>webcam:synthetic</code></p>
+                  <p class="mini__agent">Agent 4</p>
+                </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW (split-text-left) on the surface ground: what sits under the app, three ways -->
+  <section class="section ground-surface" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5 how__text">
+          <h2 id="how-h">Runs under Apple’s AVFoundation</h2>
+          <p class="t-lead">Most simulator camera tools replace AVFoundation with an imitation of it. stuntcam keeps Apple’s real AVFoundation and stands in for the camera underneath, so your app runs the same code it does on an iPhone.</p>
+          <ul class="how__facts">
+            <li>Nothing is linked into your app; device builds never load it</li>
+            <li>No sudo and no network; <code>stuntcam down</code> turns it off</li>
+          </ul>
+          <a class="link" href="/docs/how-it-works/">Read how it works</a>
+        </div>
+        <div class="frame frame--split frame--fill span-6 start-7 layers-frame">
+          <table class="layers">
+            <caption class="sr-only">What sits under your app on an iPhone, in the Simulator with stuntcam, and with other simulator camera tools</caption>
+            <thead>
+              <tr><td></td><th scope="col">iPhone</th><th scope="col" class="is-us">Simulator with stuntcam</th><th scope="col">Other simulator tools</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Your code</th><td><span class="cell">Your app</span></td><td class="is-us"><span class="cell">Your app</span></td><td><span class="cell">Your app</span></td></tr>
+              <tr><th scope="row">Camera framework</th>
+                <td><span class="cell cell--real"><svg class="layers__mark" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Apple’s AVFoundation</span></td>
+                <td class="is-us"><span class="cell cell--real"><svg class="layers__mark" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Apple’s AVFoundation</span></td>
+                <td><span class="cell cell--fake"><svg class="layers__mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>An imitation of AVFoundation</span></td></tr>
+              <tr><th scope="row">Picture from</th>
+                <td><span class="cell">The camera hardware</span></td>
+                <td class="is-us"><span class="cell cell--us"><Logo label="stuntcam" /><small>image, video, QR code or webcam</small></span></td>
+                <td><span class="cell">A webcam or a file</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK START (tabs-tour): click only; one screen per tab in a frame that never resizes -->
+  <section class="section" id="start" aria-labelledby="start-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="start-h">Quick start for Xcode, React Native, Expo and Flutter</h2>
+            <p>One command turns on the camera in the booted simulator. Then you run your app the way you always do.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Your stack">
+            <button class="tab" role="tab" id="tab-rn" aria-selected="true" aria-controls="panel-rn screen-rn">React Native</button>
+            <button class="tab" role="tab" id="tab-xc" aria-selected="false" aria-controls="panel-xc screen-xc" tabindex="-1">Xcode</button>
+            <button class="tab" role="tab" id="tab-fl" aria-selected="false" aria-controls="panel-fl screen-fl" tabindex="-1">Flutter</button>
+            <button class="tab" role="tab" id="tab-ci" aria-selected="false" aria-controls="panel-ci screen-ci" tabindex="-1">UI tests</button>
+            <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai screen-ai" tabindex="-1">AI agents</button>
+          </div>
+          <div class="tabpanels">
+            <div role="tabpanel" id="panel-rn" aria-labelledby="tab-rn"><p>Use a development build with the camera library you already have. The first <code>up</code> on each iOS runtime runs a self-test of about a minute.</p><a class="link" href="/docs/#react-native-and-expo">See the React Native steps</a></div>
+            <div role="tabpanel" id="panel-xc" aria-labelledby="tab-xc" hidden><p>For Xcode’s Run (⌘R), boot the simulator with the camera on: <code>--udid</code> when it’s shut down, <code>--reboot</code> when it’s running.</p><a class="link" href="/docs/#xcode">See the Xcode steps</a></div>
+            <div role="tabpanel" id="panel-fl" aria-labelledby="tab-fl" hidden><p>Your camera and scanner plugins work as they are. Run <code>npx stuntcam up</code>, then <code>flutter run</code>.</p><a class="link" href="/docs/#flutter">See the Flutter steps</a></div>
+            <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" hidden><p><code>--grant</code> allows the camera up front, so no alert stops the test. <code>exec</code> passes your test’s exit code through.</p><a class="link" href="/docs/ci/">See tests and CI</a></div>
+            <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden><p>The stuntcam skill tells Claude Code, Codex, Cursor and other agents how to turn the camera on and script what it sees.</p><a class="link" href="/docs/agents/">See the agent setup</a></div>
+          </div>
+          <p class="t-label works__label" id="works-label">Works with</p>
+          <ul class="works" aria-labelledby="works-label">
+            <li><img class="ic ic-28" src="/assets/icons/xcode.svg" alt="" width="28" height="28" loading="lazy">Xcode 27</li>
+            <li><img class="ic ic-28" src="/assets/icons/swift.svg" alt="" width="28" height="28" loading="lazy">Native apps (Swift, Objective-C)</li>
+            <li><img class="ic ic-28" src="/assets/icons/react.svg" alt="" width="28" height="28" loading="lazy">React Native</li>
+            <li><img class="ic ic-28 ic-ink" src="/assets/icons/expo.svg" alt="" width="28" height="28" loading="lazy">Expo</li>
+            <li><img class="ic ic-28" src="/assets/icons/flutter.svg" alt="" width="28" height="28" loading="lazy">Flutter</li>
+            <li><img class="ic ic-28" src="/assets/icons/github-actions.svg" alt="" width="28" height="28" loading="lazy">GitHub Actions</li>
+          </ul>
+        </div>
+        <div class="frame frame--split frame--fill span-6 start-7 shell">
+          <div class="shell__win ui ui-shell term">
+            <div class="term__head"><span>Terminal</span><span>~/MyApp</span></div>
+            <div class="term__body shell__screens">
+              <div id="screen-rn">
+                <p class="t-c"># turn on the camera in the booted simulator</p>
+                <Copy cmd="npx stuntcam up" />
+                <p class="t-o">armed (launchd mode, build 7f3c91a0d2e4): apps launched from now on get the camera</p>
+                <p class="t-c"># run your app as usual</p>
+                <Copy cmd="npx expo run:ios" />
+                <p class="t-c"># switch the picture at any time</p>
+                <Copy cmd="npx stuntcam source qr:'https://stuntcam.dev'" />
+                <p class="t-o">iPhone 17: source qr:"https://stuntcam.dev" (running apps switch within a second; apps launched later start with it)</p>
+                <p class="t-c"># turn it off, no reboot</p>
+                <Copy cmd="npx stuntcam down" />
+              </div>
+              <div id="screen-xc" hidden>
+                <p class="t-c"># simulator shut down: boot it with the camera on</p>
+                <p class="t-c"># ($SIM is its id, from xcrun simctl list devices)</p>
+                <Copy cmd={'npx stuntcam up --udid "$SIM"'} />
+                <p class="t-c"># simulator already booted</p>
+                <Copy cmd="npx stuntcam up --reboot" />
+                <p class="t-o">armed (boot mode, build 7f3c91a0d2e4) until this simulator shuts down</p>
+                <p class="t-c"># then press ⌘R in Xcode, and switch the picture any time</p>
+                <Copy cmd="npx stuntcam source video:$HOME/Movies/checkout.mov" />
+                <p class="t-c"># no camera? it names the reason</p>
+                <Copy cmd="npx stuntcam doctor" />
+              </div>
+              <div id="screen-fl" hidden>
+                <p class="t-c"># turn on the camera in the booted simulator</p>
+                <Copy cmd="npx stuntcam up" />
+                <p class="t-c"># run your app as usual</p>
+                <Copy cmd="flutter run" />
+                <p class="t-c"># show your scanner a barcode</p>
+                <Copy cmd="npx stuntcam source image:$HOME/Desktop/ean13.png" />
+                <p class="t-c"># landscape, live</p>
+                <Copy cmd="npx stuntcam orient landscapeLeft" />
+              </div>
+              <div id="screen-ci" hidden>
+                <p class="t-c"># turn the camera on and allow it for your app</p>
+                <Copy cmd={'npx stuntcam up --udid "$SIM" --grant com.example.app'} />
+                <p class="t-c"># run the tests on that simulator, by id</p>
+                <Copy cmd={'npx stuntcam exec -- xcodebuild test -scheme MyApp -destination "platform=iOS Simulator,id=$SIM"'} />
+                <p class="t-c"># on GitHub Actions</p>
+                <Copy cmd={`uses: avinav-b/stuntcam@v${VERSION}`} prompt="-" />
+                <p class="t-c"># switch the picture mid-test, from XCUITest</p>
+                <Copy cmd={`try Stuntcam.source("qr:TICKET-43-VALID")`} prompt="»" />
+              </div>
+              <div id="screen-ai" hidden>
+                <p class="t-c"># Claude Code</p>
+                <Copy cmd="/plugin install stuntcam --marketplace avinav-b/stuntcam" prompt=">" />
+                <p class="t-c"># Codex, Cursor and others</p>
+                <Copy cmd="npx skills add avinav-b/stuntcam" />
+                <p class="t-c"># then ask your agent, for example</p>
+                <p class="t-o">“Test the ticket scanner with an expired ticket in the Simulator.”</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE (comparison-table) and its source line -->
+  <section class="section" id="compare" aria-labelledby="compare-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="compare-h">Compared with other Simulator camera tools</h2>
+      </div>
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="sr-only">Feature</span></th>{tools.map((t, i) => <th scope="col" class={i === 0 ? 'cmp__us' : undefined}>{t}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr><th scope="row">{r.label}</th>{r.cells.map(([m, note], i) => (
+              <td class={i === 0 ? 'cmp__us' : undefined}><span class={`cmp__m cmp__m--${m}`} aria-hidden="true"></span><span class={note ? 'cmp__note' : 'sr-only'}>{note ?? word[m]}</span>{note && <span class="sr-only">{` (${word[m]})`}</span>}</td>
+            ))}</tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="cmp-phone">
+        {tools.map((t, ti) => (
+          <div class:list={['cmp-phone__tool', ti === 0 && 'cmp-phone__tool--us']}>
+            <p class="cmp-phone__name">{t}</p>
+            <ul>{rows.map((r) => { const [m, note] = r.cells[ti]; return <li><span>{r.label}<span class="sr-only">{`: ${word[m]}`}</span>{note ? <span class="cmp__note">{note}</span> : null}</span><span class={`cmp__m cmp__m--${m}`} aria-hidden="true"></span></li>; })}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="cmp__src">From each tool’s own documentation, November 2026.</p>
+    </div>
+  </section>
+
+  <!-- QUESTIONS (faq): the page's split, every answer open -->
+  <section class="section" id="questions" aria-labelledby="questions-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <a class="link" href="/docs/troubleshooting/">Read the troubleshooting guide</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does stuntcam change my app or project?</h3><p>No. Nothing is linked into your app, and device builds never load it.</p></div>
+          <div class="faq__item"><h3>Which Mac and Xcode do I need?</h3><p>An Apple silicon Mac, Xcode 27, an iOS 17.5 to 27.2 runtime and Node.js.</p></div>
+          <div class="faq__item"><h3>What is stuntcam’s license?</h3><p>Apache-2.0: free and open source.</p></div>
+          <div class="faq__item"><h3>Which iPhone camera features are missing?</h3><p>4K60 records at 16 to 32 fps, zoom and flash do nothing, and there is no 720p, Live Photo or depth data.</p></div>
+          <div class="faq__item"><h3>Does stuntcam need sudo or the network?</h3><p>Neither. It sends nothing anywhere and keeps its files in one folder. The optional <code>service install</code> adds a login item.</p></div>
+          <div class="faq__item"><h3>How do I turn the camera off again?</h3><p>Run <code>npx stuntcam down</code>. Apps launched from then on get the plain Simulator, with no reboot.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Camera tests that run in the Simulator</h2>
+        <p>One command, about a minute for the first self-test, nothing to change in your app.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="/docs/">Read the quick start<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><Logo /></a>
+          <p class="footer__lede">A camera for the iOS Simulator.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#compare">Compare</a></li><li><a href="#questions">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Docs</h3><ul><li><a href="/docs/">Quick start</a></li><li><a href="/docs/picture-sources/">Picture sources</a></li><li><a href="/docs/ci/">Tests and CI</a></li><li><a href="/docs/commands/">Commands</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/support/">What’s tested</a></li><li><a href={`${REPO}/issues/new/choose`}>Report a bug</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href={REPO}>GitHub</a></li><li><a href={NPM}>npm</a></li><li><a href={`${REPO}/releases`}>Releases</a></li><li><a href={blob('LICENSE')}>License</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>stuntcam {VERSION} · Apache-2.0 · Not affiliated with Apple · Product names and logos are trademarks of their owners</span>
+        <div class="socials"></div>
+        <a class="credits" href={blob('THIRD_PARTY_NOTICES.md')}>Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script is:inline type="module" slot="scripts" src="/assets/layout/layout.js"></script>
+<script is:inline type="module" slot="scripts" src="/assets/diagrams/mount.js"></script>
+<link rel="stylesheet" href="/assets/diagrams/diagram.css" slot="head">
+<link rel="stylesheet" href="/assets/ui/base.css" slot="head">
+<script type="application/ld+json" slot="head" set:html={jsonLd}></script>
+</Base>
