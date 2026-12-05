@@ -2,6 +2,8 @@
 
 > stuntcam gives the iOS Simulator a camera. Your app's real camera code runs unmodified in the Simulator, through Apple's own AVFoundation: stuntcam replaces only the camera hardware underneath. Preview, photos, video with audio, and QR / EAN-13 scanning work as they do on an iPhone. Free and open source (Apache-2.0). Install with `npx stuntcam up`.
 
+stuntcam is a developer tool (github.com/avinav-b/stuntcam, npm `stuntcam`). It is not related to StuntCams, the action and body camera company.
+
 Use stuntcam when an iOS app's camera doesn't work in the iOS Simulator, or to run camera features in UI tests and CI without a physical device. It works with native (Swift, Objective-C), React Native, Expo and Flutter apps, whatever camera library they use: anything built on AVFoundation. No code, dependency or project changes are needed in the app.
 
 ## Quick start
@@ -70,10 +72,10 @@ From each tool's own documentation, November 2026.
 - [Docs: troubleshooting](https://stuntcam.dev/docs/troubleshooting/): no camera, black preview, Xcode Run, Detox, webcam
 - [Docs: what's tested](https://stuntcam.dev/docs/support/): Xcode builds, runtimes, libraries, limits
 - [Docs: how it works](https://stuntcam.dev/docs/how-it-works/): the stack under AVFoundation, the two modes, failing safe
-- [Agent skill](https://github.com/avinav-b/stuntcam/blob/main/packaging/agent-skill/skills/stuntcam/SKILL.md): instructions for coding agents. Install with `npx skills add avinav-b/stuntcam`, or in Claude Code `/plugin install stuntcam --marketplace avinav-b/stuntcam`
+- [Agent skill](https://raw.githubusercontent.com/avinav-b/stuntcam/main/packaging/agent-skill/skills/stuntcam/SKILL.md): instructions for coding agents. Install with `npx skills add avinav-b/stuntcam`, or in Claude Code `/plugin install stuntcam --marketplace avinav-b/stuntcam`
 - [GitHub repository](https://github.com/avinav-b/stuntcam): source, README, issues
 - [npm package](https://www.npmjs.com/package/stuntcam)
-- [All CLI commands](https://github.com/avinav-b/stuntcam/blob/main/cli/README.md)
-- [CI and end-to-end tests](https://github.com/avinav-b/stuntcam/blob/main/docs/CI.md): GitHub Action, XCUITest, Detox, Maestro
-- [Troubleshooting](https://github.com/avinav-b/stuntcam/blob/main/docs/TROUBLESHOOTING.md)
-- [What's tested](https://github.com/avinav-b/stuntcam/blob/main/docs/SUPPORT.md)
+- [All CLI commands](https://raw.githubusercontent.com/avinav-b/stuntcam/main/cli/README.md)
+- [CI and end-to-end tests](https://raw.githubusercontent.com/avinav-b/stuntcam/main/docs/CI.md): GitHub Action, XCUITest, Detox, Maestro
+- [Troubleshooting](https://raw.githubusercontent.com/avinav-b/stuntcam/main/docs/TROUBLESHOOTING.md)
+- [What's tested](https://raw.githubusercontent.com/avinav-b/stuntcam/main/docs/SUPPORT.md)
